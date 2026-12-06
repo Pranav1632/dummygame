@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F3EBD7">
+<title>DUMMY PROOF — SafeCo Test Facility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts are an enhancement: every stack has a local fallback, so the game still works offline. -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- touch controls live in the margins beside the play area so they never cover it -->
+  <div id="padL" class="pad" aria-label="Movement">
+    <button class="tbtn" id="tLeft" aria-label="Move left"><svg viewBox="0 0 40 40"><path d="M27 6 L11 20 L27 34 Z"/></svg></button>
+    <button class="tbtn" id="tRight" aria-label="Move right"><svg viewBox="0 0 40 40"><path d="M13 6 L29 20 L13 34 Z"/></svg></button>
+  </div>
+
+  <main id="stage">
+    <canvas id="cv" width="960" height="540" aria-label="Game"></canvas>
+
+    <!-- ===== in-game HUD ===== -->
+    <div id="hud" class="layer hidden">
+      <div id="hudCount" class="plate"><span class="lbl">DUMMY REPLACEMENT COUNT:</span><b id="count">0</b></div>
+      <div id="hudCenter" class="plate">
+        <div id="lvlName">LEVEL 1: WELCOME ABOARD</div>
+        <div id="rating">SAFETY RATING <b id="ratingNum">99%</b></div>
+      </div>
+      <div id="incident" class="hidden" aria-hidden="true">INCIDENT LOGGED</div>
+      <div id="hintNote" class="hidden"><i></i><span id="hintText"></span></div>
+      <button id="btnEasier" class="stamp yellow tiny hidden">REQUEST EASIER TEST</button>
+      <div id="sub" role="status" aria-live="polite">
+        <svg class="spk" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h8l10-8v26l-10-8H6z"/><path class="w1" d="M29 14q5 6 0 12"/><path class="w2" d="M33 9q9 11 0 22"/></svg>
+        <div class="subbody"><span class="tag">SAFECO INTERCOM</span><span id="subText"></span></div>
+      </div>
+    </div>
+
+    <!-- always visible: pause (in game) and mute -->
+    <div id="corner">
+      <button id="btnPause" class="iconbtn hidden" aria-label="Pause"><svg viewBox="0 0 40 40"><rect x="9" y="7" width="8" height="26"/><rect x="23" y="7" width="8" height="26"/></svg></button>
+      <button id="btnMute" class="iconbtn" aria-label="Mute sound" aria-pressed="false">
+        <svg viewBox="0 0 40 40"><path d="M5 15h8l10-8v26l-10-8H5z"/><path class="on" d="M28 14q5 6 0 12M32 9q9 11 0 22"/><path class="off" d="M28 14l10 12M38 14L28 26"/></svg>
+      </button>
+    </div>
+
+    <!-- ===== title ===== -->
+    <section id="title" class="screen poster">
+      <div class="band top hz"></div>
+      <div class="brand"><b>SAFECO</b><span>TEST DIVISION &middot; ORIENTATION POSTER No. 0042</span></div>
+      <h1 class="logo" aria-label="Dummy Proof"><span>DUMMY</span><span>PROOF</span></h1>
+      <div class="badge" aria-hidden="true">99%<small>SAFE*</small></div>
+      <p class="slogan">"A smiling dummy is a safe dummy."</p>
+      <canvas id="titleCrash" width="300" height="360" aria-hidden="true"></canvas>
+      <nav class="stamps">
+        <button class="stamp big yellow" id="bStart">START TEST</button>
+        <button class="stamp big" id="bSelect">LEVEL SELECT</button>
+        <button class="stamp big" id="bSound">SOUND: ON</button>
+        <button class="stamp small" id="bAccess">ACCESSIBILITY</button>
+      </nav>
+      <footer class="foot">SafeCo: Because Safety Is Our Top Priority<sup>*</sup><small>*Priority not guaranteed. Neither is safety.</small></footer>
+      <div class="band bottom hz"></div>
+    </section>
+
+    <!-- ===== level select: company dashboard ===== -->
+    <section id="select" class="screen board hidden">
+      <header class="boardhead">
+        <div class="hz strip"></div>
+        <h2>SAFECO COMPLIANCE DASHBOARD</h2>
+        <p>CURRENT TEST DUMMY: <b>CRASH</b> &middot; REPLACEMENTS ON FILE: <b id="selTotal" class="mono">0</b></p>
+      </header>
+      <div id="cards"></div>
+      <footer class="boardfoot">
+        <button class="stamp" id="selBack">BACK</button>
+        <button class="stamp small" id="selReset">SHRED RECORDS</button>
+      </footer>
+    </section>
+
+    <!-- ===== incident report (real) ===== -->
+    <section id="report" class="screen dim hidden">
+      <div id="reportCard" class="paper form"></div>
+    </section>
+
+    <!-- ===== easier test memo ===== -->
+    <section id="memo" class="screen dim hidden">
+      <div class="paper memo">
+        <div class="memohead"><b>MEMORANDUM</b><span>SAFECO HUMAN RESOURCES (DUMMY DIVISION)</span></div>
+        <dl><dt>TO:</dt><dd>Crash (Unit <span id="memoUnit">1</span>)</dd><dt>FROM:</dt><dd>Management</dd><dt>RE:</dt><dd>Your performance</dd></dl>
+        <p>We noticed you are struggling. Would you like a hint?</p>
+        <p class="note">Note: this will be added to your permanent record.</p>
+        <div class="memobtns"><button class="stamp yellow" id="memoYes">YES, I'M SORRY</button><button class="stamp" id="memoNo">NO, I WILL SUFFER</button></div>
+      </div>
+    </section>
+
+    <!-- ===== pause ===== -->
+    <section id="pause" class="screen dim hidden">
+      <div class="paper memo narrow">
+        <div class="memohead"><b>BREAK ROOM</b><span>YOUR BREAK IS BEING TIMED</span></div>
+        <div class="stack">
+          <button class="stamp yellow" id="pResume">BACK TO WORK</button>
+          <button class="stamp" id="pRestart">RESTART THIS TEST</button>
+          <button class="stamp" id="pAccess">ACCESSIBILITY</button>
+          <button class="stamp" id="pSelect">DASHBOARD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== accessibility ===== -->
+    <section id="access" class="screen dim hidden">
+      <div class="paper memo narrow">
+        <div class="memohead"><b>COMFORT SETTINGS</b><span>SAFECO CARES* ABOUT YOUR COMFORT</span></div>
+        <div class="stack opts">
+          <button class="opt" id="oShake" role="switch" aria-checked="true"><i></i>Screen shake</button>
+          <button class="opt" id="oFlash" role="switch" aria-checked="true"><i></i>Flashing effects</button>
+          <button class="opt" id="oSound" role="switch" aria-checked="true"><i></i>Sound</button>
+        </div>
+        <div class="memobtns"><button class="stamp yellow" id="aBack">FILE IT</button></div>
+        <p class="tiny note" id="saveNote"></p>
+      </div>
+    </section>
+
+    <!-- ===== final: performance review ===== -->
+    <section id="final" class="screen hidden">
+      <div class="paper review">
+        <div class="rp-head"><span>EMPLOYEE PERFORMANCE REVIEW</span><em>FORM 99-Z</em></div>
+        <div class="rp-body">
+          <div class="row"><label>EMPLOYEE</label><span class="val">CRASH (UNITS 1&ndash;<span id="fUnits">1</span>)</span></div>
+          <div class="row"><label>TOTAL REPLACEMENTS</label><span class="val mono" id="fTotal">0</span></div>
+          <div class="row"><label>HINTS ON PERMANENT RECORD</label><span class="val mono" id="fHints">0</span></div>
+          <div class="row"><label>OVERALL RATING</label><span class="val" id="fRating">&mdash;</span></div>
+          <ul id="fInsults"></ul>
+          <div class="eotm"><span>EMPLOYEE OF THE MONTH:</span><b>NOT THIS MONTH</b></div>
+        </div>
+      </div>
+      <div class="elev" aria-hidden="true"><div class="door l"></div><div class="door r"></div><div class="sign">ZONE 2</div></div>
+      <div class="tbc">TO BE CONTINUED...</div>
+      <div class="finalbtns"><button class="stamp yellow" id="fSelect">DASHBOARD</button><button class="stamp" id="fRetry">REPEAT ORIENTATION</button></div>
+    </section>
+
+    <!-- ===== fake in-game screens (pure decoration; never real browser dialogs) ===== -->
+    <div id="fakes" aria-hidden="true">
+      <div id="fkLoading" class="win hidden">
+        <div class="titlebar"><span>SafeCo Loader&trade;</span><i>x</i></div>
+        <div class="wbody"><p>LOADING NEXT TEST...</p><div class="bar"><b id="fkBar"></b></div><p class="mono" id="fkPct">0%</p></div>
+      </div>
+      <div id="fkComplete" class="paper form fakecard hidden"></div>
+      <div id="fkNotResp" class="win hidden">
+        <div class="titlebar"><span>SafeCo Test Runner (Not Responding)</span><i>x</i></div>
+        <div class="wbody"><p><svg class="warn" viewBox="0 0 40 40"><path d="M20 4L38 35H2Z"/><rect x="18" y="14" width="4" height="12"/><rect x="18" y="29" width="4" height="4"/></svg>SafeCo Test Runner has stopped responding.</p>
+          <div class="wbtns"><button class="stamp tiny" id="fkWait">WAIT</button><button class="stamp tiny" id="fkClose">CLOSE PROGRAM</button></div></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="padR" class="pad" aria-label="Jump">
+    <button class="tbtn jump" id="tJump" aria-label="Jump"><svg viewBox="0 0 40 40"><path d="M20 5 L35 24 H25 V35 H15 V24 H5 Z"/></svg></button>
+  </div>
+</div>
+
+<div id="rotate" class="hidden"><div class="paper memo narrow"><b>PLEASE ROTATE YOUR DEVICE</b><p>SafeCo tests are conducted in landscape.</p></div></div>
+
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/store.js"></script>
+<script src="js/announcer.js"></script>
+<script src="js/game.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
