@@ -283,6 +283,7 @@
     clearTimeout(shredT); shredT = 0; this.textContent = 'SHRED RECORDS'; store.reset(); buildCards(); S.sfx('paper');
   };
   stage.addEventListener('click', (e) => {
+    const ib = e.target.closest && e.target.closest('.iconbtn, #btnEasier'); if (ib) setTimeout(() => ib.blur(), 0);
     const b = e.target.closest && e.target.closest('.stamp');
     if (b) { S.sfx('stamp'); thump(); }
   });

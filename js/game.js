@@ -45,7 +45,9 @@
     if (e.code === 'Enter') { if (!e.repeat) { input.enterPress = true; input.anyPress = true; } return; }
     if (e.code === 'KeyR' && !e.repeat && G.state === 'play') { G.restart(); }
   });
-  window.addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) input.set(k, false); });
+  window.addEventListener('keyup', (e) => {
+    const k = KEYS[e.code]; if (k) { input.set(k, false); if (G.inputOn) e.preventDefault(); } // Space must never "click" a focused button mid-run
+  });
   window.addEventListener('blur', () => input.clear());
 
   /* ================= physics helpers ================= */
@@ -158,6 +160,7 @@
   }
   function respawn() {
     G.state = 'play'; G.timeScale = 1; G.zk = 0; acc = 0;
+    S.sfx('respawn');
     buildLevel(); spawn(false);
     if (G.levelDeaths >= 8 && !G.hintOn) hooks.easier(true);
     hooks.hud();
@@ -346,7 +349,7 @@
       const pc = ps[i], b = pc.b;
       b.vy = Math.min(14, b.vy + 0.5);
       const res = moveBody(b, solids, pc.bounce);
-      if (res.d) { b.vx *= 0.82; pc.va *= 0.7; if (Math.abs(b.vy) > 3) S.sfx('tink'); }
+      if (res.d) { b.vx *= 0.82; pc.va *= 0.7; if (Math.abs(b.vy) > 3) S.sfx(pc.r >= 8 ? 'clonk' : 'tink'); }
       if (res.l || res.r) pc.va *= 0.8;
       // the bottom of the screen is a floor for leftovers, so pit deaths still leave a mess to look at
       if (b.y + b.h > H - 3 && b.y < H + 400 && !pc.fell) { b.y = H - 3 - b.h; b.vy = Math.abs(b.vy) < 1.5 ? 0 : -b.vy * 0.55; b.vx *= 0.85; res.d = true; }
@@ -516,7 +519,7 @@
     },
     // launched into a wall by the cannon
     cannon(d) {
-      const info = d.info; G.sfx('cannon'); G.sfx('thud'); G.word('BONK!', d.cx, d.cy);
+      const info = d.info; G.sfx('cannonhit'); G.word('BONK!', d.cx, d.cy);
       const bx = (info.dirx || 0) * 3.4, by = (info.diry || 0) * 3.4;
       explode(d, { vx: bx, vy: by - 2, sx: 6, sy: 6, spin: 0.9, bounce: 0.5 });
       bits(d, { stuff: 22, conf: 14, bolt: 6, sp: 7 });
@@ -559,7 +562,7 @@
     },
     // dropped from a huge height; pieces bounce around the bottom of the screen
     fall(d) {
-      G.sfx('thud'); G.sfx('crunch'); G.word('THUD!', d.cx, H - 90); G.rumble(12);
+      G.sfx('fall'); G.word('THUD!', d.cx, H - 90); G.rumble(12);
       const x = clamp(d.cx, 30, G.worldW - 30);
       d.cx = x; d.cy = H - 24; d.y = H - 6;
       explode(d, { vy: -9, sy: 7, sx: 5, spin: 0.9, bounce: 0.62 });
@@ -571,7 +574,7 @@
     balloon(d) {
       G.sfx('inflate'); G.word('PWOP!', d.cx, d.cy);
       G.addFx(d, 11, (t) => ({ sx: 1 + t * 0.12, sy: 1 + t * 0.1, face: 'shocked', inAir: true, air: -0.3, run: 0, flail: 0.2 }), () => {
-        G.sfx('pop');
+        G.sfx('balloonpop');
         explode(d, { vy: -6, sy: 6, sx: 9, spin: 1, bounce: 0.5 });
         for (let i = 0; i < 6; i++) G.addPiece({ kind: 'scrap', x: d.cx, y: d.cy, vx: (d.rng() - 0.5) * 12, vy: -3 - d.rng() * 7, a: d.rng() * 6, va: 0.4 });
         bits(d, { stuff: 8, conf: 40, bolt: 4, sp: 8 });
@@ -591,7 +594,7 @@
     },
     // poked full of holes: stuffing leaks, pieces flop. info.bias nudges where the pieces land (puzzle-fair)
     spikes(d) {
-      G.sfx('pop'); G.sfx('squeak'); G.word('POKE!', d.cx, d.cy);
+      G.sfx('poke'); G.word('POKE!', d.cx, d.cy);
       const bias = d.info.bias || 0, r = d.rng;
       PART_LIST.forEach((pt) => {
         const k = pt[0];
@@ -601,7 +604,7 @@
     },
     // head pops off like a cork
     cork(d) {
-      G.sfx('pop'); G.sfx('squeak'); G.word('POP!', d.cx, d.cy - 10);
+      G.sfx('cork'); G.word('POP!', d.cx, d.cy - 10);
       const r = d.rng;
       PART_LIST.forEach((pt) => {
         const k = pt[0];
@@ -635,6 +638,11 @@
     hooks.hud(); hooks.incident(); hooks.ratingHit();
     DP.announcer.onDeath(G, D, d);
     S.humsOff && S.humsOff();
+    S.sfx('impact'); S.sfx('slowmo');
+    // a short comedic sting after the crash; rotated so it never gets stale
+    const stings = ['wah', 'kazoo', 'squeak', 'whistle'];
+    G.stingN = ((G.stingN || 0) + 1) % stings.length;
+    if (D !== 'fall' && D !== 'balloon') setTimeout(() => S.sfx(stings[G.stingN]), 650);
     if (G.levelDeaths >= 8 && !G.hintOn) hooks.easier(true);
   };
 
