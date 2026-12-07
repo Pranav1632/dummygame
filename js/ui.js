@@ -158,9 +158,9 @@
     const ROT = [-1.4, 1, -0.6, 1.6, -1, 1.2, -1.5, 0.7, -0.8, 1.4];
     DP.levels.forEach((L, i) => {
       const n = i + 1, locked = n > d.unlocked, done = d.done[n];
-      if (n === 1 || n === 11) { // zone banners: the dashboard now scrolls
+      if (n === 1 || n === 11 || n === 16) { // zone banners: the dashboard now scrolls
         const zh = document.createElement('div'); zh.className = 'zonehead';
-        zh.innerHTML = '<span>' + (n === 1 ? 'ZONE 1: ORIENTATION' : 'ZONE 2: ADVANCED INCIDENTS') + '</span><i></i>'; wrap.appendChild(zh);
+        zh.innerHTML = '<span>' + (n === 1 ? 'ZONE 1: ORIENTATION' : n === 11 ? 'ZONE 2: ADVANCED INCIDENTS' : 'ZONE 3: UNLISTED INCIDENTS') + '</span><i></i>'; wrap.appendChild(zh);
       }
       if (!icons[n]) icons[n] = A.icon(n, 200, 100);
       const b = document.createElement('button');
@@ -169,7 +169,7 @@
       b.setAttribute('aria-label', locked ? 'Test ' + n + ': clearance denied' : 'Test ' + n + ': ' + L.name + (done ? ', passed' : ''));
       if (locked) b.setAttribute('aria-disabled', 'true');
       b.innerHTML = '<span class="tack"></span><span class="num">TEST ' + String(n).padStart(2, '0') + '</span><img alt="" src="' + icons[n] + '">' +
-        '<span class="ttl">' + L.name + '</span><span class="pct">' + (L.ratingLabel || L.rating) + '% SAFE*</span>' +
+        '<span class="ttl' + (L.name.length > 18 ? ' long' : '') + '">' + L.name + '</span><span class="pct">' + (L.ratingLabel || L.rating) + '% SAFE*</span>' +
         '<span class="best">' + (done ? 'BEST: ' + done.best + (done.best === 1 ? ' DEATH' : ' DEATHS') : 'BEST: --') + '</span>' +
         (locked ? '<span class="st">CLEARANCE<br>DENIED</span>' : done ? '<span class="st">PASSED*</span>' : '');
       b.addEventListener('click', () => {
@@ -200,9 +200,23 @@
       if (!target) el.textContent = '0';
     });
   }
+  // the last test: a retirement card with the whole career on it
+  function retireHTML(r) {
+    const d = store.data, total = d.totalDeaths, hard = Object.keys(d.done).length;
+    return '<div class="rp-head"><span>SAFECO PERSONNEL FILE</span><em>FORM 00-R</em></div>' +
+      '<div class="rp-body">' +
+      '<div class="row"><label>EMPLOYEE</label><span class="val">CRASH (UNITS 1&ndash;' + (total + 1) + ')</span></div>' +
+      '<div class="row"><label>STATUS</label><span class="val">EMPLOYEE RETIRED</span></div>' +
+      '<div class="row"><label>TOTAL DEATHS</label><span class="val mono" data-tick="' + total + '">0</span></div>' +
+      '<div class="row"><label>DEATHS THIS TEST</label><span class="val mono" data-tick="' + r.deaths + '">0</span></div>' +
+      '<div class="row"><label>TESTS PASSED*</label><span class="val mono">' + hard + ' / ' + DP.levels.length + '</span></div>' +
+      '<div class="row"><label>PENSION</label><span class="val">ONE (1) DENTED TROPHY</span></div>' +
+      '<div class="coffee"></div><div class="stampres">RETIRED</div></div>' +
+      '<div class="rp-btns"><button class="stamp yellow" data-act="next">DASHBOARD</button><button class="stamp" data-act="retry">ONE LAST TIME</button></div>';
+  }
   hooks.report = function (r) {
-    const card = $('reportCard');
-    card.innerHTML = reportHTML(r, false);
+    const card = $('reportCard'), lv = DP.levels[r.id - 1];
+    card.innerHTML = lv && lv.retire ? retireHTML(r) : reportHTML(r, false);
     card.classList.remove('slap'); void card.offsetWidth; card.classList.add('slap');
     overlay('report', true); S.sfx('paper'); tick(card);
     setTimeout(() => { S.sfx('stamp'); thump(); }, 850);

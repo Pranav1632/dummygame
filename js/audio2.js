@@ -4,13 +4,14 @@
   'use strict';
   const DP = window.DP, S = DP.audio;
   const K = S.kit, tone = K.tone, noise = K.noise, R = K.R;
-  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250 });
+  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250, tickc: 120, chop: 90, jawsnap: 120, popspike: 120, trapopen: 150 });
 
   // sustained hums used by the new machinery
   Object.assign(S.humDefs, {
     drone: { type: 'square', f: 120, lp: 650, v: 0.035 },
     shred: { type: 'sawtooth', f: 46, lp: 360, v: 0.1 },
     reel: { type: 'sawtooth', f: 200, lp: 1200, v: 0.05 },
+    whirr: { type: 'sawtooth', f: 95, lp: 720, v: 0.045 },
   });
 
   const FX = {
@@ -44,6 +45,16 @@
     creak: () => tone(R(88, 96), 0.28, { to: 64, type: 'sawtooth', vol: 0.06, vib: 11 }),
     sparkle: () => { [1568, 2093, 2637].forEach((f, i) => tone(f, 0.18, { vol: 0.09, delay: i * 0.07 })); },
     landed: () => { tone(520, 0.1, { type: 'triangle', vol: 0.14 }); tone(780, 0.14, { type: 'triangle', vol: 0.14, delay: 0.09 }); },
+
+    // Zone 3: the blades, the jaw, the trophy, and the very quiet tells of the hidden traps
+    chop: () => { noise(0.05, { freq: 2600, filter: 'highpass', vol: 0.5 }); K.thump(0.8); K.crack(0.55); tone(R(900, 1100), 0.12, { to: 300, type: 'sawtooth', vol: 0.12 }); },
+    jawsnap: () => { K.thump(1); K.crack(0.85); tone(180, 0.14, { to: 60, type: 'square', vol: 0.25 }); tone(1400, 0.05, { type: 'square', vol: 0.1, delay: 0.02 }); tone(900, 0.05, { type: 'square', vol: 0.1, delay: 0.06 }); },
+    dong: () => { tone(196, 1.2, { vol: 0.38 }); tone(392, 0.9, { vol: 0.16, delay: 0.01 }); tone(587, 0.6, { vol: 0.09 }); K.thump(1.2); },
+    trapopen: () => { tone(140, 0.18, { to: 50, type: 'square', vol: 0.22 }); noise(0.12, { freq: 900, vol: 0.3 }); K.thump(0.55); },
+    arrowhit: () => { noise(0.05, { freq: 2100, filter: 'bandpass', q: 1.6, vol: 0.5 }); K.thump(0.6); tone(260, 0.14, { to: 90, type: 'square', vol: 0.18 }); tone(1700, 0.25, { to: 900, type: 'triangle', vol: 0.1, vib: 35, delay: 0.03 }); },
+    popspike: () => { noise(0.04, { freq: 3000, filter: 'highpass', vol: 0.4 }); tone(R(500, 600), 0.08, { to: 200, type: 'square', vol: 0.2 }); K.thump(0.45); },
+    tickc: () => { tone(R(1900, 2100), 0.02, { type: 'square', vol: 0.055 }); noise(0.012, { freq: 3800, filter: 'highpass', vol: 0.05 }); },
+    applause: () => { for (let i = 0; i < 6; i++) noise(0.3, { freq: R(1500, 3500), filter: 'bandpass', q: 0.7, vol: 0.09, delay: i * 0.09 }); },
   };
   Object.keys(FX).forEach((n) => S.define(n, FX[n]));
 })();

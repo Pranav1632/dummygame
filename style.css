@@ -135,6 +135,7 @@ body.subtop #sub::before{top:auto;bottom:calc(var(--u)*-14)}
 .card .num{font:max(10px,calc(var(--u)*12))/1 var(--mono);letter-spacing:.06em}
 .card img{width:100%;height:calc(var(--u)*44);object-fit:cover;border:calc(var(--u)*2.5) solid var(--ink);margin:calc(var(--u)*4) 0;image-rendering:auto;background:var(--cream)}
 .card .ttl{font:max(10px,calc(var(--u)*15))/1.05 var(--display);letter-spacing:.04em;text-transform:uppercase;min-height:calc(var(--u)*30)}
+.card .ttl.long{font-size:max(9px,calc(var(--u)*12.5));letter-spacing:.02em}
 .card .pct{align-self:flex-start;font:max(10px,calc(var(--u)*11.5))/1 var(--mono);border:calc(var(--u)*2.5) solid var(--teal);color:var(--teal);padding:calc(var(--u)*2) calc(var(--u)*5);margin-top:calc(var(--u)*3);font-weight:700}
 .card .best{font:max(10px,calc(var(--u)*11))/1.2 var(--mono);margin-top:calc(var(--u)*4)}
 .card .st{position:absolute;right:calc(var(--u)*-6);bottom:calc(var(--u)*26);transform:rotate(-11deg);font:max(10px,calc(var(--u)*17))/1 var(--display);letter-spacing:.05em;padding:calc(var(--u)*2) calc(var(--u)*7);background:var(--cream);border:calc(var(--u)*3.5) solid var(--teal);color:var(--teal)}

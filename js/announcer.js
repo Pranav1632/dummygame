@@ -45,6 +45,10 @@
   // deaths within a few steps of the door (levels set doorX): the cruellest pool
   const ALMOST = ['Almost. We love \'almost\'.', 'So close. We could almost hear you relax.', 'The door was right there. It watched.', 'That was a very nice approach. Then it stopped being nice.', 'Three steps from the exit. A personal best, for the wrong reason.', 'Never relax near a door. It is in the manual. In the footnote.'];
   DP.ALMOST = ALMOST;
+  // hidden traps (a death with info.hidden): the first time at a spot, and the times you came back to the same spot
+  const HIDDEN = ['That one was not on the map. It never is.', 'A hidden hazard. We prefer the word "unlisted".', 'You did not see it. That is the point of "hidden".', 'The floor was fine. Until it was not. That is also the floor\'s policy.', 'Remember this spot. We certainly will.'];
+  const REMEMBER = ['You remembered the spot. Good. Now remember what happens there.', 'Same place. Same floor. Same you, slightly flatter.', 'You are building a mental map of where it hurts. We call that training.', 'That spot has missed you.', 'A memory like that is worth framing. We will frame it.'];
+  DP.HIDDEN = HIDDEN; DP.REMEMBER = REMEMBER;
   const GLOBAL = {
     sacrifice: ['Self-sacrifice noted. Not rewarded.', 'Thank you for your contribution. It will be returned to you in pieces.', 'Your leftovers are being very helpful. You are not.'],
     hint: ['Hint issued. Please try not to cry on it.', 'A hint has been added to your permanent record.'],
@@ -104,7 +108,9 @@
       const prev = log[n - 2];
       let line = '';
       const own = L.lines && L.lines['death_' + type];
+      const hid = d.info && d.info.hidden, again = log.slice(0, -1).some((x) => Math.abs(x.x - d.x) < 90 && Math.abs(x.y - d.y) < 130);
       if (streak >= 3) line = fmt(pick('r3', REPEAT3), v);
+      else if (hid && Math.random() < (again ? 0.7 : 0.9)) line = again ? pick('rem' + G.levelIdx, (L.lines && L.lines.remember) || REMEMBER) : pick('hid' + G.levelIdx + hid, (L.lines && (L.lines['hidden_' + hid] || L.lines.hidden)) || HIDDEN);
       else if (streak === 2 && n > 1) line = fmt(pick('r2', REPEAT2), v);
       else if (prev && Math.abs(prev.x - d.x) < 70 && n >= 3 && prev.type !== type && Math.random() < 0.6) line = pick('spot', SAMESPOT);
       else if (L.doorX && Math.abs(d.x - L.doorX) < (L.doorR || 150) && Math.random() < 0.5) line = pick('almost', ALMOST);
