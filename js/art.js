@@ -556,6 +556,11 @@
       case 7: floor(); x.save(); x.translate(gx(28), gy(40)); x.rotate(-0.7); x.beginPath(); x.rect(0, -gy(8), gx(34), gy(16)); fl(C.ink); x.restore(); x.beginPath(); x.rect(gx(70), gy(14), gx(24), gy(6)); fl(C.teal); break;
       case 8: x.beginPath(); x.rect(gx(14), gy(8), gx(72), gy(44)); fl(C.cream); x.fillStyle = C.ink; x.fillRect(gx(14), gy(8), gx(72), gy(9)); x.beginPath(); x.rect(gx(34), gy(32), gx(32), gy(12)); fl(C.teal); break;
       case 9: floor(); x.beginPath(); x.moveTo(gx(30), gy(50)); x.lineTo(gx(30), gy(24)); x.moveTo(gx(22), gy(24)); x.lineTo(gx(38), gy(24)); x.lineWidth = 5; x.strokeStyle = C.ink; x.stroke(); x.beginPath(); x.arc(gx(74), gy(14), gy(10), 0, TAU); fl(C.cream); break;
+      case 11: floor(); x.setLineDash([3, 6]); x.strokeStyle = C.red; x.lineWidth = 2.5; x.beginPath(); x.moveTo(gx(30), gy(30)); x.lineTo(gx(80), gy(30)); x.stroke(); x.setLineDash([]); x.beginPath(); x.rect(gx(84), gy(22), gx(12), gy(16)); fl(C.cream); break;
+      case 12: x.beginPath(); x.rect(gx(34), gy(4), gx(30), gy(36)); fl(C.cream); x.fillStyle = C.red; x.beginPath(); x.moveTo(gx(34), gy(14)); x.lineTo(gx(28), gy(22)); x.lineTo(gx(34), gy(30)); x.fill(); floor(); x.beginPath(); x.rect(gx(10), gy(52), gx(16), gy(6)); fl(C.ink); x.beginPath(); x.rect(gx(74), gy(52), gx(16), gy(6)); fl(C.ink); break;
+      case 13: floor(); x.beginPath(); x.arc(gx(50), gy(34), gy(14), 0, TAU); fl(C.ink); x.beginPath(); x.moveTo(gx(52), gy(20)); x.quadraticCurveTo(gx(60), gy(10), gx(58), gy(4)); x.lineWidth = 3; x.strokeStyle = C.ink; x.stroke(); x.beginPath(); x.arc(gx(58), gy(4), 4, 0, TAU); fl(C.yellow); break;
+      case 14: floor(); x.beginPath(); x.moveTo(gx(14), gy(38)); x.lineTo(gx(74), gy(38)); x.lineWidth = 5; x.strokeStyle = C.ink; x.stroke(); x.beginPath(); x.moveTo(gx(88), gy(38)); x.lineTo(gx(70), gy(26)); x.lineTo(gx(70), gy(50)); x.closePath(); fl(C.red); break;
+      case 15: x.fillStyle = C.ink; [28, 50, 72].forEach((px) => { x.beginPath(); x.arc(gx(px), gy(30), 5, 0, TAU); x.fill(); }); floor(); break;
       default: x.beginPath(); x.rect(gx(30), gy(6), gx(40), gy(46)); fl(C.grey); x.beginPath(); x.rect(gx(36), gy(12), gx(12), gy(40)); fl(C.teal); x.beginPath(); x.rect(gx(52), gy(12), gx(12), gy(40)); fl(C.teal); break;
     }
     return c.toDataURL('image/png');

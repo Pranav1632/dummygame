@@ -146,7 +146,10 @@
     rattle: () => { for (let i = 0; i < 4; i++) noise(0.03, { freq: 900, vol: 0.18, delay: i * 0.05 }); },
     chute: () => tone(700, 0.4, { to: 120, type: 'triangle', vol: 0.18 }),
   };
+  S.define = function (name, fn) { FX[name] = fn; };  // audio2.js adds the new traps' sounds through these
+  S.kit = { tone: tone, noise: noise, R: R, thump: thump, crack: crack, debris: debris };
   const THROTTLE = { tink: 55, clonk: 90, step: 90, land: 60, type: 18, click: 30, spark: 80, thud: 120 };
+  S.throttle = THROTTLE;
   const lastAt = {};
 
   S.sfx = function (name) {
@@ -163,6 +166,7 @@
     belt: { type: 'square', f: 48, lp: 300, v: 0.045 },
     grind: { type: 'sawtooth', f: 38, lp: 420, v: 0.07 },
   };
+  S.humDefs = HUMS;
   S.hum = function (name, level, pitch) {
     if (!ctx) return;
     let h = hums[name];

@@ -38,6 +38,8 @@
       </div>
     </div>
 
+    <div id="bigStamp" class="hidden" aria-hidden="true"></div>
+
     <!-- always visible: pause (in game) and mute -->
     <div id="corner">
       <button id="btnPause" class="iconbtn hidden" aria-label="Pause"><svg viewBox="0 0 40 40"><rect x="9" y="7" width="8" height="26"/><rect x="23" y="7" width="8" height="26"/></svg></button>
@@ -136,7 +138,7 @@
       </div>
       <div class="elev" aria-hidden="true"><div class="door l"></div><div class="door r"></div><div class="sign">ZONE 2</div></div>
       <div class="tbc">TO BE CONTINUED...</div>
-      <div class="finalbtns"><button class="stamp yellow" id="fSelect">DASHBOARD</button><button class="stamp" id="fRetry">REPEAT ORIENTATION</button></div>
+      <div class="finalbtns"><button class="stamp yellow hidden" id="fZone2">ENTER ZONE 2</button><button class="stamp yellow" id="fSelect">DASHBOARD</button><button class="stamp" id="fRetry">REPEAT ORIENTATION</button></div>
     </section>
 
     <!-- ===== fake in-game screens (pure decoration; never real browser dialogs) ===== -->
@@ -163,11 +165,15 @@
 
 <script src="js/art.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/audio2.js"></script>
 <script src="js/store.js"></script>
 <script src="js/announcer.js"></script>
 <script src="js/game.js"></script>
+<script src="js/deaths2.js"></script>
 <script src="js/entities.js"></script>
+<script src="js/entities2.js"></script>
 <script src="js/levels.js"></script>
+<script src="js/levels2.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

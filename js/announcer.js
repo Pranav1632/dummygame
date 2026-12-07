@@ -34,6 +34,7 @@
     spikes: ['Perforated for airflow.', 'Spikes. A surprise to no one but you.', 'Pointy things are pointy. Noted.', 'That tile was fine until you landed on it.'],
     cork: ['Head removal performed. No extra charge.', 'Pop! We chuckled. Internally.', 'Your head left early. Marking you absent.', 'A ceiling is just a floor that gave up.'],
   };
+  DP.DEATH_LINES = DEATH_LINES;
   const REPEAT2 = ['{Noun} again? Bold.', 'Back for more {noun}. We love the loyalty.', '{Same} Different dummy, same result.'];
   const REPEAT3 = ['{Ord} time into {same}. We admire the commitment.', 'That is {n} deaths by {noun}. Impressive consistency.', 'At this point {same} considers you a regular.'];
   const MILESTONE = ['{count} replacements on one test. Procurement has started asking questions.', 'Replacement count: {total}. We are running out of names for them.', '{count} on this test alone. The test is, we stress, fine.', 'Please stop naming them. It makes the paperwork worse.'];
@@ -41,6 +42,9 @@
   const PASS = ['Test passed. Statistically.', 'Well done. We will tell your replacements.', 'You completed the test. We are as surprised as you.', 'Another test survived. The paperwork thanks you.'];
   const FLAWLESS = ['Flawless. We are suspicious.', 'That was luck. We have logged it as luck.', 'No incidents? Our forms require at least one.', 'Zero replacements. Our forecasts are in tears.'];
   const BARELY = ['Passed, barely. The paperwork is also barely.', 'Congratulations on surviving a test you personally caused.', 'A pass is a pass. Even a wet one.'];
+  // deaths within a few steps of the door (levels set doorX): the cruellest pool
+  const ALMOST = ['Almost. We love \'almost\'.', 'So close. We could almost hear you relax.', 'The door was right there. It watched.', 'That was a very nice approach. Then it stopped being nice.', 'Three steps from the exit. A personal best, for the wrong reason.', 'Never relax near a door. It is in the manual. In the footnote.'];
+  DP.ALMOST = ALMOST;
   const GLOBAL = {
     sacrifice: ['Self-sacrifice noted. Not rewarded.', 'Thank you for your contribution. It will be returned to you in pieces.', 'Your leftovers are being very helpful. You are not.'],
     hint: ['Hint issued. Please try not to cry on it.', 'A hint has been added to your permanent record.'],
@@ -72,6 +76,7 @@
   }
   function say(text) {
     if (!text) return;
+    if (DP.game && DP.game.level && DP.game.level.silent) return; // the silent level says nothing, ever
     if (text === last) return;
     last = text;
     DP.hooks.subtitle(text);
@@ -102,6 +107,7 @@
       if (streak >= 3) line = fmt(pick('r3', REPEAT3), v);
       else if (streak === 2 && n > 1) line = fmt(pick('r2', REPEAT2), v);
       else if (prev && Math.abs(prev.x - d.x) < 70 && n >= 3 && prev.type !== type && Math.random() < 0.6) line = pick('spot', SAMESPOT);
+      else if (L.doorX && Math.abs(d.x - L.doorX) < (L.doorR || 150) && Math.random() < 0.5) line = pick('almost', ALMOST);
       else if (n % 5 === 0) line = fmt(pick('mile', MILESTONE), v);
       else if (own && (n === 1 || Math.random() < 0.55)) line = pick('own' + G.levelIdx + type, own);
       else line = pick('d' + type, DEATH_LINES[type]);

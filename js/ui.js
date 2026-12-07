@@ -72,6 +72,7 @@
   /* ---------- screens ---------- */
   function setPlaying(on) {
     body.classList.toggle('playing', on);
+    if (!on) { body.classList.remove('silent'); body.classList.remove('subtop'); }
     $('hud').classList.toggle('hidden', !on);
     $('btnPause').classList.toggle('hidden', !on);
     UI.mode = on ? 'play' : UI.mode;
@@ -90,8 +91,11 @@
   }
   function playLevel(n) {
     showOnly(null); overlay('memo', false); overlay('pause', false); overlay('access', false);
-    fakeReset(); $('subText').textContent = ''; $('sub').classList.remove('show');
+    fakeReset(); $('subText').textContent = ''; $('sub').classList.remove('show'); $('bigStamp').classList.add('hidden');
     setPlaying(true);
+    body.classList.toggle('silent', !!(DP.levels[n - 1] && DP.levels[n - 1].silent));
+    body.classList.toggle('subtop', !!(DP.levels[n - 1] && DP.levels[n - 1].subTop));
+    $('btnEasier').textContent = body.classList.contains('silent') ? '?' : 'REQUEST EASIER TEST';
     G.start(n);
     S.init(); S.musicStart();
   }
@@ -111,6 +115,11 @@
     setTimeout(() => S.sfx('stamp'), 260);
   };
   hooks.easier = function (show) { $('btnEasier').classList.toggle('hidden', !show); };
+  hooks.stamp = function (txt) { // the big red "SEE? I TOLD YOU."; restart the animation each time
+    const el = $('bigStamp'); el.textContent = txt; el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    clearTimeout(hooks._stamp); hooks._stamp = setTimeout(() => el.classList.add('hidden'), 1750);
+    setTimeout(() => S.sfx('stamp'), 120);
+  };
   hooks.hint = function (text) {
     $('hintNote').classList.toggle('hidden', !text);
     $('hintText').textContent = text ? 'ON YOUR PERMANENT RECORD: ' + text : '';
@@ -146,15 +155,21 @@
     const d = store.data, wrap = $('cards');
     wrap.innerHTML = '';
     $('selTotal').textContent = d.totalDeaths;
+    const ROT = [-1.4, 1, -0.6, 1.6, -1, 1.2, -1.5, 0.7, -0.8, 1.4];
     DP.levels.forEach((L, i) => {
       const n = i + 1, locked = n > d.unlocked, done = d.done[n];
+      if (n === 1 || n === 11) { // zone banners: the dashboard now scrolls
+        const zh = document.createElement('div'); zh.className = 'zonehead';
+        zh.innerHTML = '<span>' + (n === 1 ? 'ZONE 1: ORIENTATION' : 'ZONE 2: ADVANCED INCIDENTS') + '</span><i></i>'; wrap.appendChild(zh);
+      }
       if (!icons[n]) icons[n] = A.icon(n, 200, 100);
       const b = document.createElement('button');
+      b.style.setProperty('--r', ROT[i % ROT.length] + 'deg');
       b.className = 'card' + (locked ? ' locked' : '') + (!locked && !done && n === d.unlocked ? ' next' : '');
       b.setAttribute('aria-label', locked ? 'Test ' + n + ': clearance denied' : 'Test ' + n + ': ' + L.name + (done ? ', passed' : ''));
       if (locked) b.setAttribute('aria-disabled', 'true');
       b.innerHTML = '<span class="tack"></span><span class="num">TEST ' + String(n).padStart(2, '0') + '</span><img alt="" src="' + icons[n] + '">' +
-        '<span class="ttl">' + L.name + '</span><span class="pct">' + L.rating + '% SAFE*</span>' +
+        '<span class="ttl">' + L.name + '</span><span class="pct">' + (L.ratingLabel || L.rating) + '% SAFE*</span>' +
         '<span class="best">' + (done ? 'BEST: ' + done.best + (done.best === 1 ? ' DEATH' : ' DEATHS') : 'BEST: --') + '</span>' +
         (locked ? '<span class="st">CLEARANCE<br>DENIED</span>' : done ? '<span class="st">PASSED*</span>' : '');
       b.addEventListener('click', () => {
@@ -191,7 +206,7 @@
     card.classList.remove('slap'); void card.offsetWidth; card.classList.add('slap');
     overlay('report', true); S.sfx('paper'); tick(card);
     setTimeout(() => { S.sfx('stamp'); thump(); }, 850);
-    card.querySelector('[data-act=next]').onclick = () => { overlay('report', false); if (r.id < 10) playLevel(r.id + 1); else goSelect(); };
+    card.querySelector('[data-act=next]').onclick = () => { overlay('report', false); if (r.id < DP.levels.length) playLevel(r.id + 1); else goSelect(); };
     card.querySelector('[data-act=retry]').onclick = () => { overlay('report', false); playLevel(r.id); };
     setTimeout(() => { const b = card.querySelector('[data-act=next]'); if (b) b.focus({ preventScroll: true }); }, 400);
   };
@@ -212,6 +227,8 @@
     for (let i = 0; i < 3; i++) { const li = document.createElement('li'); li.textContent = INSULTS[(total * 5 + i * 4 + rep.deaths) % INSULTS.length]; ul.appendChild(li); }
     const e = document.querySelector('.elev'), nu = e.cloneNode(true); e.replaceWith(nu); // restart the crash animation
     const t = document.querySelector('.tbc'), nt = t.cloneNode(true); t.replaceWith(nt);
+    const more = DP.levels.length > 10; $('fZone2').classList.toggle('hidden', !more); $('fZone2').onclick = () => playLevel(11);
+    document.querySelector('.tbc').textContent = more ? 'ZONE 2 IS OPEN...' : 'TO BE CONTINUED...';
     showOnly('final'); S.sfx('paper'); setTimeout(() => S.sfx('crash'), 650);
     const rev = document.querySelector('.review'); rev.classList.remove('slap'); void rev.offsetWidth; rev.classList.add('slap');
   };
@@ -228,9 +245,13 @@
     setTimeout(() => $('memoYes').focus({ preventScroll: true }), 50);
   }
   function closeMemo() { overlay('memo', false); G.paused = false; G.input.clear(); }
-  $('btnEasier').onclick = openMemo;
+  $('btnEasier').onclick = () => {
+    if (G.level && G.level.silent) { store.addHint(); G.hintOn = true; if (G.level.hintFn) G.level.hintFn(G); hooks.easier(false); S.sfx('paper'); return; } // wordless: a pencil outline, no memo
+    openMemo();
+  };
   $('memoYes').onclick = () => {
     store.addHint(); G.hintOn = true; hooks.hint(G.level.hint); hooks.easier(false); closeMemo();
+    if (G.level.hintFn) G.level.hintFn(G);
     DP.announcer.event(G, 'hint');
   };
   $('memoNo').onclick = () => { closeMemo(); hooks.easier(false); DP.announcer.event(G, 'nosorry'); };
@@ -271,7 +292,7 @@
   /* ---------- title buttons ---------- */
   $('bStart').onclick = () => {
     const d = store.data; let n = 1;
-    for (let i = 1; i <= 10; i++) { if (!d.done[i]) { n = i; break; } n = i; }
+    for (let i = 1; i <= DP.levels.length; i++) { if (!d.done[i]) { n = i; break; } n = i; }
     playLevel(Math.min(n, d.unlocked));
   };
   $('bSelect').onclick = goSelect;

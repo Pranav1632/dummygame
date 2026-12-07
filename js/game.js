@@ -14,7 +14,7 @@
 
   // UI fills these in; the engine only ever calls them.
   const hooks = (DP.hooks = {
-    hud() {}, state() {}, subtitle() {}, report() {}, finale() {}, incident() {}, ratingHit() {}, easier() {}, fake() {}, pause() {}, mute() {}, hint() {},
+    hud() {}, state() {}, subtitle() {}, report() {}, finale() {}, incident() {}, ratingHit() {}, easier() {}, fake() {}, pause() {}, mute() {}, hint() {}, stamp() {},
   });
 
   const G = (DP.game = {
@@ -108,6 +108,8 @@
     for (let i = 0; i < G.pieces.length; i++) if (ov(G.pieces[i].b, r)) return 'piece';
     return null;
   };
+  // a big red stamped message over the action ("SEE? I TOLD YOU."). Silent levels never use it.
+  G.stamp = (txt) => { if (!(G.level && G.level.silent)) hooks.stamp(txt); };
   G.say = (key, a) => { if (DP.announcer) DP.announcer.event(G, key, a); };
   G.sfx = (n) => S.sfx(n);
   G.rumble = (n) => { G.shake = Math.max(G.shake, n); };
@@ -290,12 +292,12 @@
     p.rot = (p.rot || 0) + 0.2 * p.f;
     const res = moveBody(p, G.solids);
     if (res.d && res.ground && res.ground.landOk) {
-      p.mode = 'walk'; p.grounded = true; p.vx = 0; p.vy = 0; p.rot = 0; p.sy = 0.8; S.sfx('land'); G.say('landed');
+      p.mode = 'walk'; p.grounded = true; p.vx = 0; p.vy = 0; p.rot = 0; p.sy = 0.8; p.killType = null; S.sfx('land'); G.say('landed');
       return;
     }
     if (res.l || res.r || res.u || res.d) {
       const hitWall = res.l || res.r;
-      G.kill('cannon', { vx: p.vx, vy: p.vy, wall: hitWall, dirx: res.r ? -1 : res.l ? 1 : 0, diry: res.d ? -1 : res.u ? 1 : 0, vxPre: p.fx || 8 });
+      G.kill(p.killType || 'cannon', { vx: p.vx, vy: p.vy, wall: hitWall, dirx: res.r ? -1 : res.l ? 1 : 0, diry: res.d ? -1 : res.u ? 1 : 0, vxPre: p.fx || 8 });
       return;
     }
     if (p.y > H + 70 || p.x < -40 || p.x > G.worldW + 40) G.kill('fall', { x: p.x });
@@ -433,6 +435,7 @@
   }
 
   G.word = function (txt, x, y) {
+    if (G.level && G.level.silent) return; // silent levels have no text at all, not even comic words
     G.words.push({ txt: txt, x: clamp(x, 90, G.worldW - 90), y: clamp(y - 92, 70, H - 150), t: 0, rot: (Math.random() - 0.5) * 0.25, seed: (txt.length * 31) | 0 });
   };
   G.addFx = function (d, dur, poseFn, done, over) {
@@ -448,6 +451,12 @@
     }
     for (let i = G.words.length - 1; i >= 0; i--) { const w = G.words[i]; w.t++; if (w.t > 70) G.words.splice(i, 1); }
   }
+
+  // Throw Crash through the air with a fixed impulse (bomb blasts). Lands on any solid marked landOk; anything else is a wall.
+  G.launch = function (vx, vy, killType) {
+    const p = G.p; if (!p || !p.alive) return;
+    p.mode = 'flying'; p.vx = vx; p.vy = vy; p.fx = Math.abs(vx); p.rot = 0; p.killType = killType || 'bomb'; p.grounded = false; p.f = vx < 0 ? -1 : 1;
+  };
 
   /* ================= deaths ================= */
   const flashOK = () => DP.store.data.settings.flash;
@@ -616,6 +625,8 @@
     },
   };
 
+  G.DEATH = DEATH; G.fx = { explode: explode, bits: bits, PART_LIST: PART_LIST }; // so deaths2.js can add the new ways to die
+
   G.kill = function (type, info) {
     if (G.state !== 'play') return;
     const p = G.p; if (!p || !p.alive) return;
@@ -635,7 +646,7 @@
     if (p.mode === 'pogo') { d.y = p.y + PH; d.cy = d.y - 25; p.h = PH; }
     DEATH[D](d);
     G.rumble(D === 'fall' ? 12 : 8);
-    hooks.hud(); hooks.incident(); hooks.ratingHit();
+    hooks.hud(); if (!(G.level && G.level.silent)) hooks.incident(); hooks.ratingHit();
     DP.announcer.onDeath(G, D, d);
     S.humsOff && S.humsOff();
     S.sfx('impact'); S.sfx('slowmo');
