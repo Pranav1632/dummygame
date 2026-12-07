@@ -10,9 +10,9 @@
     shred: { label: 'Confidentially shredded', cause: 'Missing office hours', funny: 10, noun: 'shredder', same: 'the same shredder' },
   });
   Object.assign(DP.DEATH_LINES, {
-    harpoon: ['Harpooned. We will call it a catch.', 'Pinned to the wall like a motivational poster.', 'Hook, line and dummy.', 'You are now our most popular exhibit.', 'Skewered. Please sign the guest book with your remaining hand.'],
-    bomb: ['Special delivery. Signed for by your face.', 'Boom. The paperwork is also in pieces.', 'That was a surprise party. You were the surprise.', 'Explosive results. Literally. We checked.', 'Your replacement has already been unboxed.'],
-    shred: ['Shredded for confidentiality.', 'You were sensitive material.', 'Office hours are over. For you, permanently.', 'Please do not feed the shredder. It does not need encouragement.', 'Recycled. Eventually. Into a nicer dummy.'],
+    harpoon: ['Harpooned. Calling it a catch.', 'Pinned up like a motivational poster.', 'Hook, line and dummy.', 'Our most popular exhibit now.', 'Skewered. Sign the guest book, please.'],
+    bomb: ['Special delivery. Signed with your face.', 'Boom. The paperwork\'s in pieces too.', 'Surprise party. You were the surprise.', 'Explosive results. Literally. We checked.', 'Your replacement\'s already unboxed.'],
+    shred: ['Shredded. For confidentiality.', 'You were sensitive material.', 'Office hours over. For you. Permanently.', 'Don\'t feed the shredder. It\'s fine.', 'Recycled. Eventually. Into a nicer dummy.'],
   });
 
   // spear through the middle: Crash is dragged a few frames along the shaft, then everything lets go

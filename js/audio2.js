@@ -4,7 +4,7 @@
   'use strict';
   const DP = window.DP, S = DP.audio;
   const K = S.kit, tone = K.tone, noise = K.noise, R = K.R;
-  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250, tickc: 120, chop: 90, jawsnap: 120, popspike: 120, trapopen: 150 });
+  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250, tickc: 120, chop: 90, jawsnap: 120, popspike: 120, trapopen: 150, arcc: 230, lockon: 200, lockclick: 150, ropegrab: 120, swish: 120, ropesnap: 150, ringpass: 120, whoosh: 120, hiss: 200 });
 
   // sustained hums used by the new machinery
   Object.assign(S.humDefs, {
@@ -54,6 +54,16 @@
     arrowhit: () => { noise(0.05, { freq: 2100, filter: 'bandpass', q: 1.6, vol: 0.5 }); K.thump(0.6); tone(260, 0.14, { to: 90, type: 'square', vol: 0.18 }); tone(1700, 0.25, { to: 900, type: 'triangle', vol: 0.1, vib: 35, delay: 0.03 }); },
     popspike: () => { noise(0.04, { freq: 3000, filter: 'highpass', vol: 0.4 }); tone(R(500, 600), 0.08, { to: 200, type: 'square', vol: 0.2 }); K.thump(0.45); },
     tickc: () => { tone(R(1900, 2100), 0.02, { type: 'square', vol: 0.055 }); noise(0.012, { freq: 3800, filter: 'highpass', vol: 0.05 }); },
+    // Zone 4: rings, lock-on, rope
+    ringpass: () => { [880, 1320, 1760].forEach((f, i) => tone(f, 0.14, { type: 'triangle', vol: 0.1, delay: i * 0.05 })); noise(0.12, { freq: 4200, filter: 'highpass', vol: 0.1 }); },
+    arcc: () => { noise(0.05, { freq: R(2400, 3600), filter: 'bandpass', q: 2, vol: 0.05 }); tone(R(1400, 2000), 0.03, { type: 'square', vol: 0.02 }); },
+    lockon: () => { tone(880, 0.07, { type: 'square', vol: 0.09 }); tone(1320, 0.09, { type: 'square', vol: 0.09, delay: 0.1 }); },
+    lockclick: () => { K.thump(0.3); tone(1760, 0.05, { type: 'square', vol: 0.12 }); noise(0.03, { freq: 4000, filter: 'highpass', vol: 0.14 }); },
+    ropegrab: () => { K.thump(0.45); noise(0.09, { freq: 900, to: 300, filter: 'bandpass', q: 1.2, vol: 0.25 }); tone(220, 0.1, { to: 150, type: 'triangle', vol: 0.12 }); },
+    swish: () => noise(0.22, { freq: 500, to: 2600, filter: 'bandpass', q: 0.9, vol: 0.2 }),
+    ropesnap: () => { noise(0.04, { freq: 3400, filter: 'highpass', vol: 0.45 }); tone(R(300, 340), 0.18, { to: 90, type: 'sawtooth', vol: 0.16 }); K.thump(0.4); },
+    whoosh: () => noise(0.3, { freq: 350, to: 1800, filter: 'bandpass', q: 0.7, vol: 0.18 }),
+    hiss: () => noise(0.3, { freq: 5200, filter: 'highpass', vol: 0.12 }),
     applause: () => { for (let i = 0; i < 6; i++) noise(0.3, { freq: R(1500, 3500), filter: 'bandpass', q: 0.7, vol: 0.09, delay: i * 0.09 }); },
   };
   Object.keys(FX).forEach((n) => S.define(n, FX[n]));

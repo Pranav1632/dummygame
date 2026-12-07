@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Fonts are an enhancement: every stack has a local fallback, so the game still works offline. -->
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,7 +34,7 @@
       <button id="btnEasier" class="stamp yellow tiny hidden">REQUEST EASIER TEST</button>
       <div id="sub" role="status" aria-live="polite">
         <svg class="spk" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h8l10-8v26l-10-8H6z"/><path class="w1" d="M29 14q5 6 0 12"/><path class="w2" d="M33 9q9 11 0 22"/></svg>
-        <div class="subbody"><span class="tag">SAFECO INTERCOM</span><span id="subText"></span></div>
+        <span id="subText"></span>
       </div>
     </div>
 
@@ -76,6 +76,7 @@
       <div id="cards"></div>
       <footer class="boardfoot">
         <button class="stamp" id="selBack">BACK</button>
+        <button class="stamp small hidden" id="selAdmin">EXIT ADMIN</button>
         <button class="stamp small" id="selReset">SHRED RECORDS</button>
       </footer>
     </section>
@@ -156,7 +157,8 @@
     </div>
   </main>
 
-  <div id="padR" class="pad" aria-label="Jump">
+  <div id="padR" class="pad" aria-label="Jump and grab">
+    <button class="tbtn grab" id="tGrab" aria-label="Grab the rope"><svg viewBox="0 0 40 40"><path d="M20 4v12M14 16h12M12 20q0 14 8 14t8-14M12 20v-4M28 20v-4"/></svg><span>GRAB</span></button>
     <button class="tbtn jump" id="tJump" aria-label="Jump"><svg viewBox="0 0 40 40"><path d="M20 5 L35 24 H25 V35 H15 V24 H5 Z"/></svg></button>
   </div>
 </div>
@@ -171,12 +173,15 @@
 <script src="js/game.js"></script>
 <script src="js/deaths2.js"></script>
 <script src="js/deaths3.js"></script>
+<script src="js/deaths4.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/entities2.js"></script>
 <script src="js/entities3.js"></script>
+<script src="js/entities4.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/levels2.js"></script>
 <script src="js/levels3.js"></script>
+<script src="js/levels4.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

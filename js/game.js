@@ -24,15 +24,16 @@
   });
 
   /* ================= input ================= */
-  const input = (G.input = { left: false, right: false, jump: false, jumpPress: false, enterPress: false, anyPress: false });
+  const input = (G.input = { left: false, right: false, jump: false, jumpPress: false, grab: false, grabPress: false, enterPress: false, anyPress: false });
   input.set = function (name, down) {
-    if (down && !input[name]) { input.anyPress = true; if (name === 'jump') input.jumpPress = true; }
+    if (down && !input[name]) { input.anyPress = true; if (name === 'jump') input.jumpPress = true; if (name === 'grab') input.grabPress = true; }
     input[name] = down;
   };
-  input.clear = function () { input.left = input.right = input.jump = false; input.jumpPress = input.enterPress = input.anyPress = false; };
+  input.clear = function () { input.left = input.right = input.jump = input.grab = false; input.jumpPress = input.grabPress = input.enterPress = input.anyPress = false; };
   const KEYS = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
     Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', KeyX: 'jump',
+    KeyE: 'grab', ShiftLeft: 'grab', ShiftRight: 'grab', ArrowDown: 'grab', KeyS: 'grab', // catch a rope (levels with ropes)
   };
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -224,11 +225,13 @@
     const p = G.p;
     p.px = p.x; p.py = p.y;
     if (p.mode === 'cannon') { p.vx = p.vy = 0; return; } // the Cannon entity drives Crash while he's loaded
+    if (p.mode === 'hang') return; // so does a Rope, while he's holding on
     let jumpPress = input.jumpPress; input.jumpPress = false;
     if (p.mode === 'flying') return updateFlying();
     if (p.mode === 'pogo') return updatePogo(jumpPress);
 
-    const inx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    if (p.tangle > 0) p.tangle--; // tangled in a rope: no steering for a moment
+    const inx = p.tangle > 0 ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
     if (inx) p.f = inx;
     if (p.grounded && p.faceT <= 0 && inx) p.ph += Math.abs(p.vx) * 0.075;
     const target = inx * RUN, acc = p.grounded ? ACC : AIRACC;
@@ -245,7 +248,8 @@
       p.vy = -JUMP; p.coyote = 0; p.jumpBuf = 0; p.grounded = false; p.sy = 1.16; S.sfx('jump');
     }
     // variable jump height: letting go early cuts the rise, never the control
-    const g = p.vy < 0 && !input.jump ? GRAV * 2.1 : GRAV;
+    const g = p.vy < 0 && !input.jump && !(p.padT > 0) ? GRAV * 2.1 : GRAV; // (a bounce pad's throw is pure ballistic)
+    if (p.padT > 0) p.padT--;
     p.vy = Math.min(MAXFALL, p.vy + g);
     const wasAir = !p.grounded, vyBefore = p.vy;
     const res = moveBody(p, G.solids);
@@ -679,6 +683,7 @@
       for (const e of G.ents) { const z = e.dz; if (z && Math.abs(z.x + z.w / 2 - cx) < z.w / 2 + 80 && Math.abs(z.y + z.h / 2 - cy) < z.h / 2 + 70) { near = true; break; } }
       G.nearDanger = near;
     }
+    input.grabPress = false;
     updatePieces(); updateParts(); updateFx();
     if (G.tagT > 0) G.tagT--;
     if (G.state === 'exiting') { G.exitT++; if (G.exitT >= (G.exitHow.delay || 34)) finishLevel(); }

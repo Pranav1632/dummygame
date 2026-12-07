@@ -13,11 +13,11 @@
   /* 1 — Welcome Aboard. The door is a painting. The hole is the exit. */
   L.push({
     id: 1, name: 'Welcome Aboard', rating: 99, w: 960, spawn: { x: 80, y: FL },
-    intro: ['Welcome aboard, valued test dummy. Today\'s course is 99% safe.', 'The remaining 1% is a rounding error.'],
+    intro: ['Welcome aboard. Today\'s course is 99% safe.', 'The other 1% is a rounding thing.'],
     hint: 'The safe-looking thing is not the exit. The dangerous-looking thing is.',
     lines: {
-      death_zap: ['That door was a painting. We apologise for the realism.', 'Skeleton flash logged. The door sends its regards.'],
-      complete: ['Correct. The exit was the hole. Our designers call it "intuitive".', 'You fell into the exit. Beautifully done.'],
+      death_zap: ['Oof. That door was a painting.', 'Skeleton flash. Looks good on you.'],
+      complete: ['The hole was the exit. Surprise.', 'You fell in. Nicely done, honestly.'],
     },
     build() {
       return [
@@ -35,12 +35,12 @@
   /* 2 — Gentle Stroll. The floor leaves behind you; one tile bites. */
   L.push({
     id: 2, name: 'Gentle Stroll', rating: 98, w: 960, spawn: { x: 62, y: FL },
-    intro: ['Gentle Stroll. Please enjoy a leisurely walk.', 'Please walk. Do not run. Do not stop. These are separate instructions.'],
+    intro: ['Gentle Stroll. Nice and easy. Walk.', 'Don\'t run. Don\'t stop. Both. Somehow.'],
     hint: 'The floor falls behind you, so keep moving. One tile is not what it seems. Jump before it.',
     lines: {
-      death_fall: ['The floor was optional. So, apparently, was standing on it.', 'Falling is not part of the stroll. It is part of the test.'],
-      death_spikes: ['Hidden spikes. Hidden, in the sense that you did not look.', 'That tile was fine until you landed on it.'],
-      complete: ['You jumped early. Wise. Suspicious.', 'You strolled. Briskly. That is not what we meant.'],
+      death_fall: ['The floor was optional, apparently.', 'Falling wasn\'t in the brochure.'],
+      death_spikes: ['Hidden spikes. You didn\'t look. Fair.', 'That tile was fine. Then it wasn\'t.'],
+      complete: ['You jumped early. Smart. Suspicious.', 'You strolled. Fast. Not what we meant.'],
     },
     build() {
       return [
@@ -57,11 +57,11 @@
   /* 3 — Mind The Gap. The pit is paint. The ceiling is not. */
   L.push({
     id: 3, name: 'Mind The Gap', rating: 97, w: 960, spawn: { x: 80, y: FL },
-    intro: ['Mind the gap. When you reach the gap, please jump.', 'The sign is very clear. We made it ourselves.'],
+    intro: ['Mind the gap. Jump when you get there.', 'Sign\'s very clear. We made it.'],
     hint: 'The gap is paint. The ceiling is real. Do not jump.',
     lines: {
-      death_cork: ['The pit was a painting. The ceiling was not.', 'You jumped. As instructed. By us. We accept no responsibility.', 'Your head came off like a cork. That is a compliment.'],
-      complete: ['You walked across a painting. Art critics are thrilled.', 'You did not jump. Rebel.'],
+      death_cork: ['The pit was paint. Ceiling wasn\'t.', 'You jumped. We told you to. Sorry.', 'Head popped off. Honestly? Impressive.'],
+      complete: ['You walked over a painting. Art!', 'You didn\'t jump. Rebel.'],
     },
     build() {
       return [
@@ -92,15 +92,15 @@
   /* 4 — Employee Wellness. The free thing is not free. */
   L.push({
     id: 4, name: 'Employee Wellness', rating: 96, w: 960, spawn: { x: 110, y: FL },
-    intro: ['Employee wellness week! A free health pack awaits you.', 'Please take it. It is free. It is literally free.'],
+    intro: ['Wellness week! Free health pack ahead.', 'Take it. It\'s free. Really free.'],
     hint: 'Free things are never free. Walk past the pack.',
     lines: {
-      near_pack1: ['There is a free health pack ahead. Please take it.', 'Health pack ahead. You look like you need it.'],
-      near_pack2: ['Free. Health. Pack. We cannot make it more appealing than that.', 'Many employees have taken the pack. All of them were thrilled.', 'Please. Take the pack. We have a quota.'],
-      pack_taken: ['Thank you for your cooperation.', 'Wellness is mandatory.'],
-      pack_skipped: ['You skipped the pack? That is... rude.', 'You declined our gift. Your cynicism has been noted.'],
-      death_pancake: ['Flattened for your wellbeing.', 'You are now much easier to store.', 'Compression therapy. Free of charge, as promised.'],
-      complete: ['You refused free healthcare. Remarkable.', 'The pack was a trap. We are shocked. Shocked.'],
+      near_pack1: ['Free health pack ahead. Grab it.', 'Health pack. You look like you need it.'],
+      near_pack2: ['Free. Health. Pack. What more do you want?', 'Everyone who took it loved it.', 'Please take the pack. We have quotas.'],
+      pack_taken: ['Thanks for cooperating.', 'Wellness is mandatory, by the way.'],
+      pack_skipped: ['You skipped the pack? Rude.', 'Turned down our gift. Noted. Cynic.'],
+      death_pancake: ['Flat. For your wellbeing.', 'Easier to store now. You\'re welcome.', 'Compression therapy. Free, like I said.'],
+      complete: ['You refused free healthcare. Wow.', 'The pack was a trap. Shocked. Truly.'],
     },
     build(g) {
       const crush = E.crushers({ lx: 0, wl: 40, rx: 920, wr: 40, y: 50, h: FL - 50, speed: 3.1 });
@@ -122,15 +122,15 @@
   /* 5 — Emergency Stop. Die on purpose; let your leftovers hold the button. */
   L.push({
     id: 5, name: 'Emergency Stop', rating: 95, w: 960, spawn: { x: 70, y: FL },
-    intro: ['Emergency stop. The saw may be stopped with the red button.', 'Please do not press the red button.'],
+    intro: ['Emergency stop. Red button stops the saw.', 'Please don\'t press the red button.'],
     hint: 'The saw only stops while something sits on the button, and you cannot be that something and leave. Leave a little of yourself behind, right beside it.',
     lines: {
-      button_down: ['Saw stopped. Congratulations. Now stand there forever.', 'You found the emergency stop. It requires you to stay. Like a landlord.'],
-      button_corpse: ['The saw has been stopped by something that used to be you.', 'Excellent. A volunteer.'],
-      panel_click: ['That panel is decorative. So is your plan.', 'The emergency stop panel is a poster. We are very proud of it.'],
-      death_saw: ['Sawblade. Bold.', 'The saw says hello. It always says hello like that.'],
-      death_spikes: ['Interesting spot to die. Very... considered.', 'Perforated, with purpose. We noticed the purpose.'],
-      complete: ['A dummy that plans its own death. Our proudest moment.', 'You used yourself as a paperweight. Innovation!'],
+      button_down: ['Saw stopped. Now stand there forever.', 'Stopped it. You have to stay, though.'],
+      button_corpse: ['Stopped by something that used to be you.', 'Oh nice. A volunteer.'],
+      panel_click: ['That panel\'s decoration. Like your plan.', 'It\'s a poster. A very nice poster.'],
+      death_saw: ['Sawblade. Bold move.', 'The saw says hi. Like that. Always.'],
+      death_spikes: ['Interesting place to die. Very deliberate.', 'Perforated on purpose. We noticed.'],
+      complete: ['A dummy planning its own death. Proud.', 'You used yourself as a paperweight. Genius.'],
     },
     build() {
       const btn = E.button(250, FL, 90, { say: true, sacrifice: true });
@@ -151,13 +151,13 @@
   /* 6 — Conveyor Belt Lies. The safe zone is the trap; the grinder is the way. */
   L.push({
     id: 6, name: 'Conveyor Belt Lies', rating: 94, w: 960, spawn: { x: 56, y: 340 },
-    intro: ['Conveyor Belt Lies. The belts will carry you to your destination.', 'Please remain in the safe zone until the belt is ready.'],
+    intro: ['Conveyor belts. They\'ll carry you somewhere.', 'Wait in the safe zone until ready.'],
     hint: 'Do not stay in the safe zone. Ride the belt, but not to the end. Wait for the floor to open, and be standing over it.',
     lines: {
-      heat_warn: ['Is it warm in here? It is not. Please remain seated.', 'Mild warmth detected. That is the safe part.'],
-      death_crisp: ['Warm, isn\'t it? It is meant to be.', 'The safe zone is safe in the sense that we say it is.'],
-      death_gears: ['Only a shoe remains. We will return it to the family.', 'The belt delivered you. The gears received you.'],
-      complete: ['You rode the belt toward the grinder and out of it. A first for us.', 'The gap opened and you fell in. We call that "design".'],
+      heat_warn: ['Warm in here? It isn\'t. Stay seated.', 'Mild warmth. That\'s the safe part.'],
+      death_crisp: ['Warm, right? It\'s supposed to be.', 'Safe zone. Safe because we say so.'],
+      death_gears: ['Only a shoe left. Sending it home.', 'The belt delivered you. Gears received you.'],
+      complete: ['You rode toward the grinder and left. Weird.', 'The gap opened, you fell in. Design.'],
     },
     build() {
       const sp = E.solid(0, 340, 170, 24);
@@ -177,15 +177,15 @@
   /* 7 — Cannon Fodder. Aim with timing, not steering. */
   L.push({
     id: 7, name: 'Cannon Fodder', rating: 93, w: 960, spawn: { x: 120, y: 392 }, noTag: true,
-    intro: ['Cannon Fodder. Your exit is up there. The cannon will take you.', 'Please remain perfectly still. Except for the firing part.'],
+    intro: ['Cannon Fodder. Exit\'s up there. Cannon helps.', 'Stay perfectly still. Except the firing bit.'],
     hint: 'Do not touch left or right. Fire with jump when the barrel points at the middle of the ledge.',
     lines: {
-      cannon_jostle: ['We said perfectly still.', 'Movement detected. The cannon is disappointed in you.'],
-      cannon_fire: ['Launching. Please do not steer. Nobody has ever steered.', 'Three, two, one. We skipped the numbers.'],
-      cannon_auto: ['The cannon fired by itself. Convenient for us.', 'Time is up. The cannon made the decision for you.'],
-      landed: ['Landed. That was luck. We have logged it as luck.', 'Perfect landing. We will pretend we planned it.'],
-      death_cannon: ['Wall located. The wall wins again.', 'You were told to remain still. We are not angry. We are a corporation.'],
-      complete: ['A projectile with opinions. Well done.', 'You aimed with timing. Management is stunned.'],
+      cannon_jostle: ['I said perfectly still.', 'The cannon noticed you wiggling.'],
+      cannon_fire: ['Launching. No steering. Nobody ever has.', 'Three, two, one. Skipped the numbers.'],
+      cannon_auto: ['It fired itself. Saves us time.', 'Time\'s up. The cannon decided.'],
+      landed: ['Landed. Luck. Writing that down as luck.', 'Perfect landing. We totally planned that.'],
+      death_cannon: ['Found the wall. Wall wins again.', 'I said stay still. Not angry. Okay, a little.'],
+      complete: ['A projectile with opinions. Nice.', 'Good timing. Management is stunned.'],
     },
     onSpawn(g, p) { p.mode = 'cannon'; },
     build() {
@@ -203,17 +203,17 @@
   /* 8 — Technical Difficulties. The screen is lying. Keep walking. */
   L.push({
     id: 8, name: 'Technical Difficulties', rating: 92, w: 960, spawn: { x: 80, y: FL },
-    intro: ['Technical difficulties. Please stand by.', 'The test is loading. It has been loading since 1998.'],
+    intro: ['Technical difficulties. Please stand by.', 'It\'s been loading since 1998.'],
     hint: 'The LEVEL COMPLETE screen is not the end of the level. Ignore it and keep walking. Nothing on any of those screens is real.',
     lines: {
-      fake_loading: ['Loading. Please wait. Or do not. Loading does not need you.'],
-      fake_complete: ['Congratulations! Level complete! Please press NEXT now.', 'That is it! You did it! Press NEXT!'],
-      fake_dialog: ['The test runner is not responding. Neither are we.'],
-      dialog_close: ['CLOSE PROGRAM is not available at this time. Please try again in another life.'],
-      dialog_wait: ['Waiting. Excellent choice. Waiting is free.'],
-      death_balloon: ['That NEXT button was happy for you. It lied.', 'Never trust a button that is proud of you.'],
-      death_fall: ['The floor stopped responding as well.', 'That gap was real. We checked.'],
-      complete: ['You ignored the screen and walked on. We are filing a complaint against you.', 'The level is complete now. For real. Probably.'],
+      fake_loading: ['Loading. Wait. Or don\'t. It doesn\'t need you.'],
+      fake_complete: ['Level complete! Press NEXT now!', 'You did it! Press NEXT! Go!'],
+      fake_dialog: ['Not responding. Neither am I.'],
+      dialog_close: ['CLOSE doesn\'t work right now. Try another life.'],
+      dialog_wait: ['Waiting. Good choice. It\'s free.'],
+      death_balloon: ['That NEXT button was proud. It lied.', 'Never trust a button that\'s proud of you.'],
+      death_fall: ['The floor stopped responding too.', 'That gap was real. We checked.'],
+      complete: ['You ignored the screen. Filing a complaint.', 'Level\'s complete now. Really. Probably.'],
     },
     build() {
       return [
@@ -232,11 +232,11 @@
   /* 9 — Pogo Prototype. Let it build, then bail at the top of an arc. */
   L.push({
     id: 9, name: 'Pogo Prototype', rating: 91, w: 960, spawn: { x: 150, y: FL },
-    intro: ['Pogo Prototype. It has been tested. By someone.', 'The exit is up there. Bounce responsibly.'],
+    intro: ['Pogo Prototype. Tested. By someone.', 'Exit\'s up there. Bounce responsibly.'],
     hint: 'Each bounce is higher. Drift right, and press jump at the top of a bounce while you are over the ledge, before the fan. Do not be greedy.',
     lines: {
-      death_fan: ['The fan is working as designed. Sadly.', 'We recommend leaving the pogo before the fan. We recommend it now.', 'The fan has no opinion on you. It simply turns.'],
-      complete: ['You bailed at the top of the arc. A professional, or a lucky one.', 'You left the pogo behind. It is heartbroken.'],
+      death_fan: ['The fan\'s doing its job. Sadly.', 'Maybe leave the pogo before the fan.', 'The fan has no opinions. It just spins.'],
+      complete: ['You bailed at the top. Pro. Or lucky.', 'You left the pogo. It\'s heartbroken.'],
     },
     onSpawn(g, p) { p.mode = 'pogo'; p.h = 74; p.y -= DP.game.POGO.len; p.bounceN = 0; },
     build() {
@@ -253,18 +253,18 @@
   /* 10 — Final Inspection. Everything you learned, in three rooms. */
   L.push({
     id: 10, name: 'Final Inspection', rating: 100, w: 2880, spawn: { x: 80, y: FL },
-    intro: ['Final inspection. A short exam covering everything we have taught you.', 'Please do not trust anything you have learned. Apply it.'],
+    intro: ['Final inspection. Everything you\'ve learned. Once.', 'Don\'t trust what you learned. Use it.'],
     hint: 'A painted door. A hole. A free gift. A button that wants company. A screen that lies. You have met them all.',
     lines: {
-      checkpoint: ['Checkpoint reached. We do not know why we have those.', 'Progress saved. Briefly.'],
-      chute: ['You fell into the exit again. We are proud of the consistency.', 'The hole took you to Section 2. As designed. By us. Probably.'],
-      pack_taken: ['Thank you for your cooperation.', 'Wellness is mandatory.'],
-      button_corpse: ['The saw has been stopped by something that used to be you.', 'Excellent. A volunteer.'],
-      fake_complete: ['Congratulations! Level complete! Please press NEXT.', 'Well done! Press NEXT! Quickly!'],
-      elevator: ['Congratulations. You have passed orientation. Please enter the elevator to Zone 2.'],
-      elevator_drop: ['Please keep your arms and legs inside the elevator. And your head. All of it.', 'Zone 2 is down. Down, down, down.'],
-      death_stretch: ['Stretching is important. You overdid it.', 'Springs one, dummy nil. Again.'],
-      panel_click: ['That panel is decorative. You are very consistent.'],
+      checkpoint: ['Checkpoint. No idea why we have those.', 'Progress saved. Briefly.'],
+      chute: ['Fell into the exit again. Consistent.', 'The hole goes to Section 2. Probably.'],
+      pack_taken: ['Thanks for cooperating.', 'Wellness is mandatory, by the way.'],
+      button_corpse: ['Stopped by something that used to be you.', 'Oh nice. A volunteer.'],
+      fake_complete: ['Level complete! Press NEXT! Quickly!', 'Well done! Hit NEXT! Hurry!'],
+      elevator: ['Orientation passed. Please enter the Zone 2 elevator.'],
+      elevator_drop: ['Keep your limbs inside. And your head.', 'Zone 2 is down. Way down.'],
+      death_stretch: ['Stretching is good. You overdid it.', 'Springs one. Dummy nil. Again.'],
+      panel_click: ['That panel is decoration. Still.'],
     },
     build() {
       const crush = E.crushers({ lx: 0, wl: 40, rx: 0, wr: 40, y: 50, h: FL - 50, speed: 3.4, fromView: true });

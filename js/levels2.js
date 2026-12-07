@@ -11,12 +11,12 @@
   /* 11 — Courtesy Notice. The sign is telling the truth. For once. */
   L.push({
     id: 11, name: 'Courtesy Notice', rating: 90, w: 960, spawn: { x: 80, y: FL }, doorX: 852, doorR: 190,
-    intro: ['Courtesy notice: please do not jump.', 'We are being sincere. We understand that is new.'],
+    intro: ['Courtesy notice: please don\'t jump.', 'We\'re being sincere. New for us.'],
     hint: 'The sign is not lying. Walk. Do not jump. The dotted line across the hallway is a tripwire for jumpers.',
     lines: {
-      near_door: ['Walking. Look at you. Obeying a sign. We are verklempt.', 'You are doing it. Slowly. But it counts.'],
-      death_harpoon: ['SEE? I TOLD YOU.', 'We said please. In writing. On a sign.', 'The sign was right. We are as shocked as you.', 'Honesty is a lonely job. Especially for a sign.', 'You jumped at a sign that said "please". That takes real commitment.'],
-      complete: ['You obeyed a sign. A first in our records.', 'You did not jump. Our harpoon is quietly devastated.', 'The sign says thank you. The harpoon says nothing, but it was ready.'],
+      near_door: ['Walking. Obeying a sign. I\'m emotional.', 'Slowly, but you\'re doing it.'],
+      death_harpoon: ['SEE? I TOLD YOU.', 'We said please. In writing. On a sign.', 'The sign was right. Shocking, I know.', 'Honesty\'s lonely. Ask the sign.', 'You jumped at "please". Real commitment.'],
+      complete: ['You obeyed a sign. First time ever.', 'You didn\'t jump. The harpoon\'s devastated.', 'Sign says thanks. Harpoon says nothing.'],
     },
     build() {
       return [
@@ -35,13 +35,13 @@
   /* 12 — Office Hours. A shredder keeps appointments. Drop into the lit alcoves; the dark one is a lie. */
   L.push({
     id: 12, name: 'Office Hours', rating: 89, subTop: true, w: 1920, spawn: { x: 90, y: FL }, doorX: 1552, doorR: 220,
-    intro: ['Office hours are now in session. Please keep your appointment.', 'The shredder is expecting you. It is never busy.'],
+    intro: ['Office hours. Keep your appointment.', 'The shredder\'s expecting you. It\'s never busy.'],
     hint: 'Drop into a lit alcove before the shredder arrives, and wait through BOTH passes. Then hop to the next lit one. The dark alcove at the end is out of order.',
     lines: {
-      hide: ['Hiding. Brave. Smart. Rude to the shredder.', 'A dummy under a shredder. Our poster child.', 'Do not look up. It sees you looking up.'],
-      death_shred: ['Shredded. Confidentially.', 'You were sensitive material.', 'The shredder has no hard feelings. Or feelings. Just teeth.', 'Hide, then seek. In that order.', 'You are now an excellent source of confetti.'],
-      death_spikes: ['That alcove was out of order. We said "hide", not "move in".', 'The dark alcove was closed for maintenance. You were the maintenance.', 'Hidden spikes. Hidden, like your common sense.'],
-      complete: ['You were not shredded today. Management is not shredding your paperwork either.', 'Office hours: survived. Mostly. Spiritually.', 'The shredder will remember you fondly. It remembers everyone. Mostly as confetti.'],
+      hide: ['Hiding. Smart. Rude to the shredder.', 'A dummy under a shredder. Poster child.', 'Don\'t look up. It sees that.'],
+      death_shred: ['Shredded. Confidentially.', 'You were sensitive material.', 'No hard feelings. Just teeth.', 'Hide first, then seek. In order.', 'Great confetti, though. Top quality.'],
+      death_spikes: ['That alcove was closed. You moved in.', 'Closed for maintenance. You were the maintenance.', 'Hidden spikes. Like your common sense.'],
+      complete: ['Not shredded today. Nice. Surprising.', 'Office hours survived. Mostly. Spiritually.', 'The shredder remembers you. Fondly. As confetti.'],
     },
     build(g) {
       const N = [480, 900, 1380], W = 84;
@@ -66,16 +66,16 @@
   /* 13 — Special Delivery. A bomb is the only way across 410 pixels. Run toward the gap, not away from it. */
   L.push({
     id: 13, name: 'Special Delivery', rating: 88, w: 960, spawn: { x: 60, y: FL }, doorX: 922, doorR: 180,
-    intro: ['Special delivery for Crash. Please sign here, here and here.', 'The package arrives shortly. So does the rest of it.'],
+    intro: ['Special delivery for Crash. Sign here.', 'Package arriving soon. Brace yourself.'],
     hint: 'Stand on the yellow pad. When the bomb lands, walk toward the gap and wait near the edge. The blast throws you across. Do not jump the gap yourself.',
     lines: {
-      pad_down: ['Delivery requested. A drone is on its way. It is very excited.', 'Signature received. Dispatching a small flying employee.'],
-      bomb_drop: ['Package released. It is ticking because it is happy.', 'Your package has arrived. It is a bomb. We said "special".'],
-      thrown: ['Whee. We mean: delivery in progress.', 'Out for delivery. Very much out.'],
-      landed: ['Delivered. Signature not required; your hands are elsewhere.', 'Delivered. We will leave the card on your doorstep.'],
-      death_bomb: ['Special delivery. Signed for by your face.', 'The package was a bomb. We said "special".', 'Running away from the bomb was correct. Running the wrong way was not.', 'Return to sender. In pieces.', 'The bomb was only trying to help. Loudly.'],
-      death_fall: ['You tried to jump 410 pixels. We admire the optimism. We do not share it.', 'The gap was real. The jump was a hobby.'],
-      complete: ['You were mailed across a gap. Postal workers everywhere are proud.', 'Delivery complete. Please rate us five stars. Please do not rate us one.'],
+      pad_down: ['Delivery requested. A drone\'s coming. Excited.', 'Signed. Sending a tiny flying coworker.'],
+      bomb_drop: ['Package dropped. It\'s ticking. Happy ticking.', 'Your package is a bomb. I said special.'],
+      thrown: ['Whee. I mean: delivery in progress.', 'Out for delivery. Very out.'],
+      landed: ['Delivered. No signature. Hands are elsewhere.', 'Delivered. Card\'s on your doorstep.'],
+      death_bomb: ['Special delivery. Signed with your face.', 'It was a bomb. I said special.', 'Running away was right. Wrong direction.', 'Return to sender. In pieces.', 'The bomb was just trying to help.'],
+      death_fall: ['You jumped 410 pixels. Nice optimism.', 'The gap was real. Jumping was a hobby.'],
+      complete: ['Mailed across a gap. Postal workers cheer.', 'Delivery done. Five stars, please. Please.'],
     },
     build() {
       const lit = (g) => g.p.alive && g.p.grounded && g.p.x > 745 && g.p.mode === 'walk';
@@ -98,14 +98,14 @@
   /* 14 — Fishing Trip. Something is aiming at where you stand. Stand elsewhere. */
   L.push({
     id: 14, name: 'Fishing Trip', rating: 87, subTop: true, w: 960, spawn: { x: 160, y: FL }, doorX: 892, doorR: 200,
-    intro: ['Fishing trip. Please keep moving. Nothing here is fishing for you.', 'The sign says no fishing. It is a different sign.'],
+    intro: ['Fishing trip. Keep moving. Nothing\'s fishing you.', 'Sign says no fishing. Different sign.'],
     hint: 'Keep moving: the ring marks where you stand now, and the spear lands there a second later. The spear fired from the wall sticks in the block and becomes a step. Use it quickly.',
     lines: {
-      hooked: ['Hooked. Reeling in. This part is normal.', 'Catch of the day. It is you.', 'Do not struggle. It is not that kind of line.'],
-      plat: ['A harpoon in the wall. It makes a decent step. Do not tell the harpoon.', 'Fresh spear, now with free climbing. Terms apply.'],
-      death_gears: ['Reeled in and ground up. A very efficient fishing trip.', 'Caught, cleaned and chewed. Our best catch rate yet.', 'The line brings you home. The gears bring you... more home.', 'Back to the start, by the scenic route. The route is gears.'],
-      death_harpoon: ['A spear through the middle. Pointed, as promised.', 'You jumped into a harpoon. It was in the lane. The lane was in the brief.', 'That one was meant for the wall. You were just standing in the way.'],
-      complete: ['You climbed a harpoon to get to the exit. We will need that back.', 'Fishing trip complete. You were the one that got away.'],
+      hooked: ['Hooked. Reeling in. This is normal.', 'Catch of the day. You.', 'Don\'t struggle. Wrong kind of line.'],
+      plat: ['A harpoon in the wall. Decent step.', 'Fresh spear, free climbing. Terms apply.'],
+      death_gears: ['Reeled in, ground up. Efficient trip.', 'Caught, cleaned, chewed. Best catch yet.', 'The line brings you home. Via gears.', 'Back to start. Scenic route. Gears.'],
+      death_harpoon: ['Spear through the middle. As promised.', 'You jumped into a harpoon. It was there.', 'That was for the wall. You stood there.'],
+      complete: ['You climbed a harpoon. We need that back.', 'Fishing trip done. You\'re the one that got away.'],
     },
     build() {
       const groundAt = (x) => (x < 580 ? FL : x < 660 ? 270 : 190);

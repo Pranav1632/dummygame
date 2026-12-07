@@ -72,7 +72,7 @@
   /* ---------- screens ---------- */
   function setPlaying(on) {
     body.classList.toggle('playing', on);
-    if (!on) { body.classList.remove('silent'); body.classList.remove('subtop'); }
+    if (!on) { body.classList.remove('silent'); body.classList.remove('subtop'); body.classList.remove('hasgrab'); }
     $('hud').classList.toggle('hidden', !on);
     $('btnPause').classList.toggle('hidden', !on);
     UI.mode = on ? 'play' : UI.mode;
@@ -90,10 +90,12 @@
     const first = document.querySelector('#cards .card:not(.locked)'); if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
   }
   function playLevel(n) {
+    if (!DP.levels[n - 1] || DP.levels[n - 1].soon) return goSelect(); // 'coming soon' tests have no course yet
     showOnly(null); overlay('memo', false); overlay('pause', false); overlay('access', false);
     fakeReset(); $('subText').textContent = ''; $('sub').classList.remove('show'); $('bigStamp').classList.add('hidden');
     setPlaying(true);
     body.classList.toggle('silent', !!(DP.levels[n - 1] && DP.levels[n - 1].silent));
+    body.classList.toggle('hasgrab', !!(DP.levels[n - 1] && DP.levels[n - 1].grab));
     body.classList.toggle('subtop', !!(DP.levels[n - 1] && DP.levels[n - 1].subTop));
     $('btnEasier').textContent = body.classList.contains('silent') ? '?' : 'REQUEST EASIER TEST';
     G.start(n);
@@ -144,7 +146,7 @@
     if (ty.i >= ty.text.length) {
       $('sub').classList.remove('speaking');
       const t = ty.text;
-      hideT = setTimeout(() => $('sub').classList.remove('show'), 2800 + t.length * 36);
+      hideT = setTimeout(() => $('sub').classList.remove('show'), 2300); // a short fade, ~2.5s after the last letter
       ty = null;
     }
   }, 26);
@@ -157,21 +159,21 @@
     $('selTotal').textContent = d.totalDeaths;
     const ROT = [-1.4, 1, -0.6, 1.6, -1, 1.2, -1.5, 0.7, -0.8, 1.4];
     DP.levels.forEach((L, i) => {
-      const n = i + 1, locked = n > d.unlocked, done = d.done[n];
-      if (n === 1 || n === 11 || n === 16) { // zone banners: the dashboard now scrolls
+      const n = i + 1, soon = !!L.soon, locked = soon || n > d.unlocked, done = !soon && d.done[n];
+      if (n === 1 || n === 11 || n === 16 || n === 21) { // zone banners: the dashboard now scrolls
         const zh = document.createElement('div'); zh.className = 'zonehead';
-        zh.innerHTML = '<span>' + (n === 1 ? 'ZONE 1: ORIENTATION' : n === 11 ? 'ZONE 2: ADVANCED INCIDENTS' : 'ZONE 3: UNLISTED INCIDENTS') + '</span><i></i>'; wrap.appendChild(zh);
+        zh.innerHTML = '<span>' + (n === 1 ? 'ZONE 1: ORIENTATION' : n === 11 ? 'ZONE 2: ADVANCED INCIDENTS' : n === 16 ? 'ZONE 3: UNLISTED INCIDENTS' : 'ZONE 4: OVERTIME') + '</span><i></i>'; wrap.appendChild(zh);
       }
       if (!icons[n]) icons[n] = A.icon(n, 200, 100);
       const b = document.createElement('button');
       b.style.setProperty('--r', ROT[i % ROT.length] + 'deg');
-      b.className = 'card' + (locked ? ' locked' : '') + (!locked && !done && n === d.unlocked ? ' next' : '');
-      b.setAttribute('aria-label', locked ? 'Test ' + n + ': clearance denied' : 'Test ' + n + ': ' + L.name + (done ? ', passed' : ''));
+      b.className = 'card' + (locked ? ' locked' : '') + (soon ? ' soon' : '') + (!locked && !done && n === d.unlocked ? ' next' : '');
+      b.setAttribute('aria-label', soon ? 'Test ' + n + ': ' + L.name + ', coming soon' : locked ? 'Test ' + n + ': clearance denied' : 'Test ' + n + ': ' + L.name + (done ? ', passed' : ''));
       if (locked) b.setAttribute('aria-disabled', 'true');
       b.innerHTML = '<span class="tack"></span><span class="num">TEST ' + String(n).padStart(2, '0') + '</span><img alt="" src="' + icons[n] + '">' +
         '<span class="ttl' + (L.name.length > 18 ? ' long' : '') + '">' + L.name + '</span><span class="pct">' + (L.ratingLabel || L.rating) + '% SAFE*</span>' +
         '<span class="best">' + (done ? 'BEST: ' + done.best + (done.best === 1 ? ' DEATH' : ' DEATHS') : 'BEST: --') + '</span>' +
-        (locked ? '<span class="st">CLEARANCE<br>DENIED</span>' : done ? '<span class="st">PASSED*</span>' : '');
+        (soon ? '<span class="st">COMING<br>SOON</span>' : locked ? '<span class="st">CLEARANCE<br>DENIED</span>' : done ? '<span class="st">PASSED*</span>' : '');
       b.addEventListener('click', () => {
         if (locked) { S.sfx('error'); restartAnim(b, 'deny'); setTimeout(() => b.classList.remove('deny'), 320); return; }
         S.sfx('paper'); playLevel(n);
@@ -220,7 +222,9 @@
     card.classList.remove('slap'); void card.offsetWidth; card.classList.add('slap');
     overlay('report', true); S.sfx('paper'); tick(card);
     setTimeout(() => { S.sfx('stamp'); thump(); }, 850);
-    card.querySelector('[data-act=next]').onclick = () => { overlay('report', false); if (r.id < DP.levels.length) playLevel(r.id + 1); else goSelect(); };
+    const nx = DP.levels[r.id], more = nx && !nx.soon;
+    if (!more && !(lv && lv.retire)) card.querySelector('[data-act=next]').textContent = 'DASHBOARD';
+    card.querySelector('[data-act=next]').onclick = () => { overlay('report', false); if (more) playLevel(r.id + 1); else goSelect(); };
     card.querySelector('[data-act=retry]').onclick = () => { overlay('report', false); playLevel(r.id); };
     setTimeout(() => { const b = card.querySelector('[data-act=next]'); if (b) b.focus({ preventScroll: true }); }, 400);
   };
@@ -312,6 +316,10 @@
   $('bSelect').onclick = goSelect;
   $('bSound').onclick = () => hooks.mute();
   $('selBack').onclick = goTitle;
+  if (DP.admin) { // admin mode ends here: reload without it, and the real saved progress is back
+    $('selAdmin').classList.remove('hidden');
+    $('selAdmin').onclick = () => { try { sessionStorage.removeItem('dd.admin'); } catch (e) { /* ignore */ } location.href = location.pathname; };
+  }
   let shredT = 0;
   $('selReset').onclick = function () {
     if (!shredT) { this.textContent = 'SURE? CLICK AGAIN'; shredT = setTimeout(() => { shredT = 0; this.textContent = 'SHRED RECORDS'; }, 3000); return; }
@@ -374,7 +382,7 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, up));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  hold($('tLeft'), 'left'); hold($('tRight'), 'right'); hold($('tJump'), 'jump');
+  hold($('tLeft'), 'left'); hold($('tRight'), 'right'); hold($('tJump'), 'jump'); hold($('tGrab'), 'grab');
   window.addEventListener('touchstart', () => { if (!touch) { touch = true; body.classList.add('touch'); layout(); } }, { passive: true, once: true });
   cv.addEventListener('pointerdown', (e) => {
     const r = cv.getBoundingClientRect();
@@ -425,8 +433,9 @@
     detectTouch();
     document.body.style.setProperty('--paper', 'url(' + A.paperURL() + ')');
     layout(); applySettings(); fakeReset();
-    if (/unlock/.test(location.search + location.hash)) store.unlockAll(); // handy for playtesting
     goTitle();
+    const pm = DP.admin && /[?&]play=(\d+)/.exec(location.search); // the admin page opens a level directly
+    if (pm) playLevel(+pm[1]);
     G.loop();
     if (document.fonts && document.fonts.load) {
       ['40px Anton', '800 18px Nunito', '16px "Special Elite"'].forEach((f) => document.fonts.load(f).catch(() => {}));

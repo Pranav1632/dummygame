@@ -1,4 +1,4 @@
-/* announcer.js — the cheerful corporate voice. It remembers how you died, never says the same line twice in a row,
+/* announcer.js — the voice on the intercom: one tired office worker. It remembers how you died, never says the same line twice in a row,
    and escalates when you keep making the same mistake. */
 (function () {
   'use strict';
@@ -21,37 +21,37 @@
   };
 
   const DEATH_LINES = {
-    zap: ['Please do not touch the electrical components. That includes the room.', 'Skeleton flash logged. You look very efficient in X-ray.', 'That door was a painting. We apologise for the realism.', 'Zapped. We prefer the word "energised".'],
-    saw: ['Sliced in half. Both halves are now separate employees.', 'A clean cut. Our compliments to the blade.', 'Sawblade. Bold.', 'We will count that as two dummies. Billing will follow.'],
-    pancake: ['Flattened for easier storage.', 'Paper-thin. Very on brand.', 'Compression noted. Filing you under P, for pancake.', 'A fine way to save floor space.'],
-    cannon: ['Wall located. The wall wins again.', 'Impact velocity: enthusiastic.', 'You were told to remain still. We are not angry. We are a corporation.', 'Cannon-to-wall delivery completed ahead of schedule.'],
-    crisp: ['Warm, isn\'t it? It is meant to be.', 'Well done. Medium-crispy.', 'The safe zone is safe in the sense that we say it is.', 'Smells like quarterly results.'],
-    gears: ['Only a shoe remains. We will return it to the family.', 'Gears are not a food group.', 'Chewed. Please swallow your feelings.', 'You reached the end of the belt. The gears reached the middle of you.'],
-    stretch: ['Stretching is important. You overdid it.', 'Overextended. Like our budget.', 'Springs one, dummy nil.', 'You were briefly very tall. We took a photo.'],
-    fall: ['Gravity. Still undefeated.', 'The floor was a long way down. It stayed there.', 'Please do not fall. We say that with love.', 'Dropped from a great height. Landed with great enthusiasm.'],
-    balloon: ['You have been inflated beyond capacity. Welcome to management.', 'Popped. The confetti was unbudgeted.', 'Please deflate responsibly.', 'That button was happy for you. It lied.'],
-    fan: ['Shredded. Very hygienic.', 'The fan is working as designed.', 'Ventilation: excellent. Dummy: less so.', 'We admire the commitment. And the confetti.'],
-    spikes: ['Perforated for airflow.', 'Spikes. A surprise to no one but you.', 'Pointy things are pointy. Noted.', 'That tile was fine until you landed on it.'],
-    cork: ['Head removal performed. No extra charge.', 'Pop! We chuckled. Internally.', 'Your head left early. Marking you absent.', 'A ceiling is just a floor that gave up.'],
+    zap: ['Don\'t touch the electrical stuff. The room too.', 'Skeleton flash. You look great in X-ray.', 'That door was a painting. Sorry.', 'Zapped. We say "energised".'],
+    saw: ['Sliced in half. Two employees now.', 'Clean cut. Compliments to the blade.', 'Sawblade. Bold.', 'That counts as two dummies. Billing follows.'],
+    pancake: ['Flattened. Easier to store.', 'Paper-thin. Very on brand.', 'Filing you under P. For pancake.', 'Saves floor space. Nice.'],
+    cannon: ['Wall found. Wall wins again.', 'Impact speed: enthusiastic.', 'Told you to stay still. Not angry. Corporation.', 'Cannon-to-wall delivery. Ahead of schedule.'],
+    crisp: ['Warm, right? It\'s supposed to be.', 'Well done. Medium-crispy.', 'Safe zone. Safe because we say.', 'Smells like quarterly results.'],
+    gears: ['Only a shoe left. Returning it.', 'Gears aren\'t a food group.', 'Chewed. Swallow your feelings.', 'Reached the belt end. Gears reached you.'],
+    stretch: ['Stretching is good. You overdid it.', 'Overextended. Like our budget.', 'Springs one, dummy nil.', 'You were tall for a second. Nice photo.'],
+    fall: ['Gravity. Still undefeated.', 'Long way down. It stayed there.', 'Please don\'t fall. Said with love.', 'Dropped high. Landed with enthusiasm.'],
+    balloon: ['Inflated beyond capacity. Welcome to management.', 'Popped. Confetti wasn\'t budgeted.', 'Deflate responsibly next time.', 'That button was happy for you. Lied.'],
+    fan: ['Shredded. Very hygienic.', 'Fan\'s doing its job.', 'Great ventilation. Less great dummy.', 'Love the commitment. And the confetti.'],
+    spikes: ['Perforated for airflow.', 'Spikes. Surprise to nobody but you.', 'Pointy things are pointy. Noted.', 'That tile was fine until you landed.'],
+    cork: ['Head off. No extra charge.', 'Pop! I chuckled. Internally.', 'Your head left early. Marking absent.', 'A ceiling\'s a floor that gave up.'],
   };
   DP.DEATH_LINES = DEATH_LINES;
-  const REPEAT2 = ['{Noun} again? Bold.', 'Back for more {noun}. We love the loyalty.', '{Same} Different dummy, same result.'];
-  const REPEAT3 = ['{Ord} time into {same}. We admire the commitment.', 'That is {n} deaths by {noun}. Impressive consistency.', 'At this point {same} considers you a regular.'];
-  const MILESTONE = ['{count} replacements on one test. Procurement has started asking questions.', 'Replacement count: {total}. We are running out of names for them.', '{count} on this test alone. The test is, we stress, fine.', 'Please stop naming them. It makes the paperwork worse.'];
-  const SAMESPOT = ['Same spot. Different dummy. Same result.', 'You are wearing a groove in that spot.', 'We have placed a small memorial there. It is a sticker.'];
-  const PASS = ['Test passed. Statistically.', 'Well done. We will tell your replacements.', 'You completed the test. We are as surprised as you.', 'Another test survived. The paperwork thanks you.'];
-  const FLAWLESS = ['Flawless. We are suspicious.', 'That was luck. We have logged it as luck.', 'No incidents? Our forms require at least one.', 'Zero replacements. Our forecasts are in tears.'];
-  const BARELY = ['Passed, barely. The paperwork is also barely.', 'Congratulations on surviving a test you personally caused.', 'A pass is a pass. Even a wet one.'];
+  const REPEAT2 = ['{Noun} again? Bold.', 'Back for more {noun}. Love the loyalty.', 'Different dummy, {same}. Same result.'];
+  const REPEAT3 = ['{Ord} time. Really?', 'That\'s {n} deaths by {noun}. Consistent, at least.', '{Same} thinks you\'re a regular.'];
+  const MILESTONE = ['{count} dummies on one test. Procurement\'s asking.', '{total} replacements total. Running out of names.', '{count} on this test. The test is fine.', 'Stop naming them. It complicates the paperwork.'];
+  const SAMESPOT = ['Same spot. Different dummy. Same result.', 'You\'re wearing a groove there.', 'We put a little sticker memorial there.'];
+  const PASS = ['Passed. Statistically.', 'Well done. Tell your replacements.', 'You did it. Surprised us too.', 'Another one survived. Paperwork thanks you.'];
+  const FLAWLESS = ['Flawless. I\'m suspicious.', 'That was luck. Logging it as luck.', 'No incidents? Our forms need one.', 'Zero replacements. Forecasts in tears.'];
+  const BARELY = ['Passed, barely. So is the paperwork.', 'You survived a test you caused.', 'A pass is a pass. Even a wet one.'];
   // deaths within a few steps of the door (levels set doorX): the cruellest pool
-  const ALMOST = ['Almost. We love \'almost\'.', 'So close. We could almost hear you relax.', 'The door was right there. It watched.', 'That was a very nice approach. Then it stopped being nice.', 'Three steps from the exit. A personal best, for the wrong reason.', 'Never relax near a door. It is in the manual. In the footnote.'];
+  const ALMOST = ['Almost. We love "almost".', 'So close. Could\'ve heard you relax.', 'The door was right there. Watching.', 'Great approach. Then it wasn\'t.', 'Three steps away. Personal best. Wrong reason.', 'Never relax near a door. Footnote.'];
   DP.ALMOST = ALMOST;
   // hidden traps (a death with info.hidden): the first time at a spot, and the times you came back to the same spot
-  const HIDDEN = ['That one was not on the map. It never is.', 'A hidden hazard. We prefer the word "unlisted".', 'You did not see it. That is the point of "hidden".', 'The floor was fine. Until it was not. That is also the floor\'s policy.', 'Remember this spot. We certainly will.'];
-  const REMEMBER = ['You remembered the spot. Good. Now remember what happens there.', 'Same place. Same floor. Same you, slightly flatter.', 'You are building a mental map of where it hurts. We call that training.', 'That spot has missed you.', 'A memory like that is worth framing. We will frame it.'];
+  const HIDDEN = ['That one wasn\'t on the map.', 'Unlisted hazard. Sorry about that.', 'You didn\'t see it. That\'s the point.', 'Floor was fine. Until it wasn\'t.', 'Remember this spot. I will.'];
+  const REMEMBER = ['You remembered the spot. Remember the rest.', 'Same floor. Same you. Flatter.', 'Building a map of where it hurts.', 'That spot missed you.', 'Worth framing. I\'ll frame it.'];
   DP.HIDDEN = HIDDEN; DP.REMEMBER = REMEMBER;
   const GLOBAL = {
-    sacrifice: ['Self-sacrifice noted. Not rewarded.', 'Thank you for your contribution. It will be returned to you in pieces.', 'Your leftovers are being very helpful. You are not.'],
-    hint: ['Hint issued. Please try not to cry on it.', 'A hint has been added to your permanent record.'],
+    sacrifice: ['Sacrifice noted. Not rewarded.', 'Thanks for contributing. Returned in pieces.', 'Your leftovers help more than you.'],
+    hint: ['Hint issued. Please don\'t cry on it.', 'Hint added to your permanent record.'],
     sorry: ['Apology accepted. Not forgiven.'],
     nosorry: ['Suffering approved. Enjoy.'],
   };

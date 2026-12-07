@@ -452,4 +452,6 @@
     };
     return e;
   };
+  // shared with entities4.js (aimed arrows, the rail blade on the final swing)
+  E._arrowShape = arrowShape; E._circRect = circRect; E._bladeDisc = bladeDisc;
 })();

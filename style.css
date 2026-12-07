@@ -6,6 +6,7 @@
   --display:'Anton','Impact','Haettenschweiler','Arial Narrow Bold',sans-serif;
   --body:'Nunito','Trebuchet MS','Segoe UI',system-ui,sans-serif;
   --mono:'Special Elite','Courier New',ui-monospace,monospace;
+  --hand:'Permanent Marker','Marker Felt','Segoe Print','Comic Sans MS',cursive;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font-family:var(--body);
@@ -28,6 +29,11 @@ body.touch.playing .pad{display:flex}
 .tbtn{width:var(--btn);height:var(--btn);border:4px solid var(--ink);border-radius:24%;background:var(--yellow);
   box-shadow:5px 6px 0 var(--ink);display:grid;place-items:center;touch-action:none}
 .tbtn svg{width:58%;height:58%;fill:var(--ink);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.tbtn.grab{display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--cream)}
+.tbtn.grab svg{width:40%;height:40%;fill:none;stroke-linecap:round}
+.tbtn.grab span{font:max(10px,calc(var(--btn)*.19))/1 var(--display);letter-spacing:.08em}
+body.hasgrab .tbtn.grab{display:flex}
+body.hasgrab #padR{flex-direction:column}
 .tbtn.down{transform:translate(4px,5px);box-shadow:none;background:var(--cream)}
 
 /* ---------- plates, HUD ---------- */
@@ -55,23 +61,23 @@ body.touch.playing .pad{display:flex}
 #btnMute.muted .off{display:block}
 #btnMute.muted .on{display:none}
 
-/* ---------- announcer: company intercom bar ---------- */
-#sub{position:absolute;left:calc(var(--u)*28);right:calc(var(--u)*28);bottom:calc(var(--u)*14);min-height:calc(var(--u)*60);display:flex;align-items:center;gap:calc(var(--u)*14);
-  background:var(--ink);color:var(--cream);padding:calc(var(--u)*10) calc(var(--u)*18);border:calc(var(--u)*3) solid var(--ink);
-  transform:translateY(160%);transition:transform .22s cubic-bezier(.2,1.2,.4,1);pointer-events:none;z-index:20}
-#sub::before{content:'';position:absolute;left:calc(var(--u)*-3);right:calc(var(--u)*-3);top:calc(var(--u)*-14);height:calc(var(--u)*11);border:calc(var(--u)*3) solid var(--ink);
-  background:repeating-linear-gradient(-45deg,var(--yellow) 0 calc(var(--u)*9),var(--ink) calc(var(--u)*9) calc(var(--u)*18))}
-#sub.show{transform:none}
-/* levels that play down in the floor (alcoves, drain) move the intercom to the top so it never hides Crash */
-body.subtop #sub{bottom:auto;top:calc(var(--u)*78);transform:translateY(-240%)}
-body.subtop #sub.show{transform:none}
-body.subtop #sub::before{top:auto;bottom:calc(var(--u)*-14)}
-#sub .spk{width:calc(var(--u)*36);height:calc(var(--u)*36);flex:none;fill:var(--cream);stroke:var(--cream);stroke-width:2.5;stroke-linejoin:round}
+/* ---------- announcer: a person on the intercom. A small taped label, one line, handwritten, a little crooked ---------- */
+#sub{position:absolute;left:calc(var(--u)*34);bottom:calc(var(--u)*9);max-width:calc(100% - var(--u)*68);display:flex;align-items:center;gap:calc(var(--u)*8);
+  background:#F6E58A;color:var(--ink);padding:calc(var(--u)*5) calc(var(--u)*14) calc(var(--u)*5) calc(var(--u)*9);
+  border:calc(var(--u)*2) solid var(--ink);border-radius:calc(var(--u)*3) calc(var(--u)*7) calc(var(--u)*4) calc(var(--u)*6);
+  box-shadow:calc(var(--u)*3) calc(var(--u)*3) 0 rgba(26,26,26,.35);transform:rotate(-1.6deg) translateY(30%);opacity:0;
+  transition:opacity .45s ease,transform .25s cubic-bezier(.2,1.2,.4,1);pointer-events:none;z-index:20;white-space:nowrap}
+/* a strip of masking tape on the corner so it reads as a stuck-on note, not a HUD plate */
+#sub::before{content:'';position:absolute;left:calc(var(--u)*-9);top:calc(var(--u)*-6);width:calc(var(--u)*26);height:calc(var(--u)*11);background:rgba(240,236,220,.78);
+  border:calc(var(--u)*1) dashed rgba(26,26,26,.25);transform:rotate(-32deg)}
+#sub.show{opacity:1;transform:rotate(-1.6deg)}
+/* levels that play down in the floor (alcoves, drain) move the tag to the top so it never hides Crash */
+body.subtop #sub{bottom:auto;top:calc(var(--u)*56);transform:rotate(-1.6deg) translateY(-30%)}
+body.subtop #sub.show{transform:rotate(-1.6deg)}
+#sub .spk{width:calc(var(--u)*20);height:calc(var(--u)*20);flex:none;fill:var(--ink);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 #sub .spk .w1,#sub .spk .w2{fill:none;stroke-linecap:round;opacity:.25}
-#sub.speaking{animation:buzz .1s linear infinite}
 #sub.speaking .spk .w1{opacity:1}#sub.speaking .spk .w2{animation:wave .3s steps(1,end) infinite}
-#sub .tag{display:block;font:max(10px,calc(var(--u)*10.5))/1 var(--display);letter-spacing:.14em;color:var(--yellow);margin-bottom:calc(var(--u)*3)}
-#subText{font:800 max(13px,calc(var(--u)*18))/1.25 var(--body)}
+#subText{font:400 max(12px,calc(var(--u)*19))/1.15 var(--hand);letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- stamps (buttons) ---------- */
 .stamp{--r:-1.5deg;position:relative;font:max(13px,calc(var(--u)*30))/1 var(--display);text-transform:uppercase;letter-spacing:.06em;
@@ -244,7 +250,7 @@ body.subtop #sub::before{top:auto;bottom:calc(var(--u)*-14)}
 
 /* accessibility */
 body.noshake #stage.thump,body.noshake .stamp:active{animation:none}
-body.noshake #ratingNum.hit,body.noshake .elev,body.noshake #sub.speaking{animation:none}
+body.noshake #ratingNum.hit,body.noshake .elev{animation:none}
 body.noflash #incident{animation:none;opacity:1}
 /* big red stamped message ("SEE? I TOLD YOU."): small enough that the action stays visible, gone in ~1.6s */
 #bigStamp{position:absolute;left:50%;top:calc(var(--u)*92);transform:translateX(-50%) rotate(-4deg);pointer-events:none;z-index:6;white-space:nowrap;

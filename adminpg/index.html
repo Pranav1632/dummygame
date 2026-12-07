@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin</title>
+<style>
+  :root{--ink:#1d1d1b;--cream:#f3ebd7;--yellow:#f2b705;--red:#c8382c;--grey:#cfc7b2}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:20px 14px}
+  main{width:100%;max-width:520px}
+  h1{font-size:22px;margin:0 0 4px}
+  p.sub{margin:0 0 18px;color:#5a5648;font-size:14px}
+  .box{border:3px solid var(--ink);background:#fff;padding:16px;box-shadow:4px 5px 0 var(--grey)}
+  label{display:block;font-weight:700;margin-bottom:6px}
+  input{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);background:var(--cream);margin-bottom:12px}
+  button,a.btn{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);padding:12px 16px;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  button:active{transform:translate(2px,2px)}
+  #msg{min-height:22px;color:var(--red);font-weight:700;margin:10px 0 0}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  li button{width:100%;justify-content:space-between;background:#fff;text-align:left;gap:10px}
+  li button:hover,li button:focus-visible{background:var(--yellow)}
+  li .n{font-variant-numeric:tabular-nums;opacity:.65;min-width:2.2em}
+  li .t{flex:1}
+  li .p{font-weight:400;font-size:13px;opacity:.7}
+  li button[disabled]{background:var(--grey);cursor:not-allowed;opacity:.7}
+  li button[disabled] .p{font-style:italic}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <!-- ============ the lock screen ============ -->
+  <section id="gate" class="box">
+    <h1>Admin</h1>
+    <p class="sub">Enter the password to continue.</p>
+    <form id="gateForm" autocomplete="off">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit">Open</button>
+      <p id="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- ============ level list (shown once unlocked) ============ -->
+  <section id="panel" class="hidden">
+    <div class="top">
+      <div><h1>All levels</h1><p class="sub" style="margin:0">Opens straight into a level. Your saved progress isn't touched.</p></div>
+      <a class="btn" id="back" href="../">Back to game</a>
+    </div>
+    <ol id="list"></ol>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================================================================
+     PASSWORD — change it here, and only here.
+     (This is a plain static page, so the password is visible to anyone who views the page source.
+      It keeps casual visitors out; it is not real security.)
+     =================================================================== */
+  var ADMIN_PASSWORD = 'pranav3216g';
+
+  // Keep in step with js/levels*.js. soon:true = on the dashboard as "coming soon", no course yet.
+  var LEVELS = [
+    [1,'Welcome Aboard',99],[2,'Gentle Stroll',98],[3,'Mind The Gap',97],[4,'Employee Wellness',96],[5,'Emergency Stop',95],
+    [6,'Conveyor Belt Lies',94],[7,'Cannon Fodder',93],[8,'Technical Difficulties',92],[9,'Pogo Prototype',91],[10,'Final Inspection',100],
+    [11,'Courtesy Notice',90],[12,'Office Hours',89],[13,'Special Delivery',88],[14,'Fishing Trip',87],[15,'(the silent one)',86],
+    [16,'Archery Range',86],[17,'Paper Cutter',85],[18,'Almost There',84],[19,'Please Do Not Jump (Again)',83],[20,'Employee Of The Month',100],
+    [21,'Hot Potato',82],[22,'Hoop Dreams',81],[23,'Swing Time',80],
+    [24,'Ghost Shift',79,true],[25,'Final Safety Inspection',78,true]
+  ];
+
+  var SESSION_KEY = 'dd.adminpg.ok';   // this page is unlocked (this tab only)
+  var GAME_KEY = 'dd.admin';           // tells the game to open every level without saving anything
+  function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function del(k) { try { sessionStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  var mem = {};
+
+  var gate = document.getElementById('gate'), panel = document.getElementById('panel');
+  var msg = document.getElementById('msg'), pw = document.getElementById('pw');
+
+  function open() {
+    gate.classList.add('hidden'); panel.classList.remove('hidden');
+    var ol = document.getElementById('list'); ol.innerHTML = '';
+    LEVELS.forEach(function (L) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="n">' + L[0] + '</span><span class="t"></span><span class="p"></span>';
+      b.querySelector('.t').textContent = L[1];
+      b.querySelector('.p').textContent = L[3] ? 'coming soon' : L[2] + '% safe';
+      if (L[3]) b.disabled = true;
+      else b.addEventListener('click', function () { set(GAME_KEY, '1'); location.href = '../?play=' + L[0]; });
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (pw.value === ADMIN_PASSWORD) { set(SESSION_KEY, '1'); msg.textContent = ''; open(); }
+    else { msg.textContent = 'Access denied.'; pw.value = ''; pw.focus(); }
+  });
+  // leaving admin mode: the game goes back to the player's real progress
+  document.getElementById('back').addEventListener('click', function () { del(GAME_KEY); });
+
+  if (get(SESSION_KEY) === '1') open(); else pw.focus();
+})();
+</script>
+</body>
+</html>

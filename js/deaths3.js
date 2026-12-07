@@ -11,10 +11,10 @@
     trophy: { label: 'Honoured, then flattened', cause: 'Excessive recognition', funny: 10, noun: 'trophy', same: 'the same trophy' },
   });
   Object.assign(DP.DEATH_LINES, {
-    arrow: ['Bullseye. You were the bullseye.', 'Fletched. A fine feathered finish.', 'The turret does not miss. It does not even aim. It simply knows.', 'You are now a very large pincushion for a very small arrow.', 'Archery is just geometry with consequences.'],
-    cut: ['Trimmed to standard size. Standard is smaller.', 'A clean edge. We pride ourselves on edges.', 'You have been cut to the chase.', 'Paper cuts are the least of your problems. Also, you are paper now.', 'Filed under: formerly one piece.'],
-    jaw: ['The door was not hungry. It was just snappy.', 'Doorframe: one. Dummy: nil. Door: unharmed.', 'Chewed. Please swallow your pride.', 'The EXIT sign was not a promise. It was a mouth.', 'We said wait for green. The door said "mm, tasty".'],
-    trophy: ['Employee of the Month. Now employee of the pavement.', 'Honoured. Briefly. Then flattened.', 'The trophy was heavy with meaning. And with metal.', 'Recognition has weight. About ninety kilos of it.', 'Congratulations. You have been awarded gravity.'],
+    arrow: ['Bullseye. You were the bullseye.', 'Fletched. A fine feathered finish.', 'The turret doesn\'t miss. Or aim.', 'Pincushion, for a very small arrow.', 'Archery is geometry with consequences.'],
+    cut: ['Trimmed to size. Standard is smaller.', 'Clean edge. We pride ourselves.', 'You\'ve been cut to the chase.', 'Paper cuts are the least of it.', 'Filed under: formerly one piece.'],
+    jaw: ['Door wasn\'t hungry. Just snappy.', 'Doorframe one. Dummy nil.', 'Chewed. Swallow your pride.', 'EXIT was a mouth, not a promise.', 'Said wait for green. Door said "tasty".'],
+    trophy: ['Employee of the Month. Now of the pavement.', 'Honoured. Briefly. Then flattened.', 'The trophy was heavy. With meaning. And metal.', 'Recognition has weight. Ninety kilos.', 'Congrats. You\'ve been awarded gravity.'],
   });
 
   // arrow through the middle: knocked back a few frames, then everything lets go

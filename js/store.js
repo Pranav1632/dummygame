@@ -4,6 +4,11 @@
   const DP = (window.DP = window.DP || {});
   const KEY = 'dummyproof.save.v1';
   let usingMemory = false;
+  // Admin mode (set by the hidden /adminpg page for this browser tab only): every level opens, but nothing is ever written,
+  // so the player's real saved progress is untouched and comes straight back when admin mode ends.
+  let admin = false;
+  try { admin = window.sessionStorage.getItem('dd.admin') === '1'; } catch (e) { admin = false; }
+  DP.admin = admin;
 
   const fresh = () => ({ unlocked: 1, done: {}, totalDeaths: 0, hints: 0, settings: { muted: false, shake: true, flash: true } });
 
@@ -19,9 +24,10 @@
   }
 
   const store = (DP.store = {
-    data: load(),
+    data: (function () { const d = load(); if (admin) d.unlocked = 999; return d; })(),
     usingMemory: () => usingMemory,
     save() {
+      if (admin) return;
       try { window.localStorage.setItem(KEY, JSON.stringify(store.data)); } catch (e) { usingMemory = true; }
     },
     addDeath() { store.data.totalDeaths++; store.save(); return store.data.totalDeaths; },
