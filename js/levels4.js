@@ -33,7 +33,7 @@
         E.room({ ceil: 50, floor: FL, w: 2300 }), ceil(0, 2300), wall(2300),
         floor(0, 570), E.crackTile(570, 70, { delay: 34 }), floor(640, 140), E.bouncePad(780, 56),
         E.pit(836, 374, FL), plate, E.solid(1040, 300, 100, 22), floor(1210, 1090),
-        E.solid(782, -40, 56, 170, { stripe: 'bottom', rivets: false }), E.spikes(782, 130, 56, 124, { dir: 'down' }),
+        E.solid(760, -40, 40, 170, { stripe: 'bottom', rivets: false }), E.spikes(760, 130, 40, 124, { dir: 'down' }),
         E.sign(40, 112, 280, 70, ['HOT POTATO', 'TEST 21 OF 25'], { size: 26, fill: C.cream, wobble: true }),
         E.sign(250, 250, 170, 50, ['WAIT FOR', 'THE BEAT'], { size: 18, fill: C.yellow, wobble: true }),
         E.sign(1250, 150, 280, 50, ['MINDFUL WALKING', 'ZONE'], { size: 18, fill: C.cream, wobble: true }),

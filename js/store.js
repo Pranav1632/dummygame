@@ -36,10 +36,11 @@
     complete(id, deaths) {
       const d = store.data, cur = d.done[id];
       d.done[id] = { best: cur ? Math.min(cur.best, deaths) : deaths };
-      d.unlocked = Math.max(d.unlocked, Math.min((DP.levels && DP.levels.length) || 10, id + 1));
+      const open = DP.levels ? DP.levels.filter((L) => !L.soon).length : 10; // never unlock a 'coming soon' test
+      d.unlocked = Math.max(d.unlocked, Math.min(open, id + 1));
       store.save();
     },
-    unlockAll() { store.data.unlocked = (DP.levels && DP.levels.length) || 10; store.save(); },
+    unlockAll() { store.data.unlocked = (DP.levels && DP.levels.filter((L) => !L.soon).length) || 10; store.save(); },
     reset() {
       const s = store.data.settings;
       store.data = fresh(); store.data.settings = s; store.save();

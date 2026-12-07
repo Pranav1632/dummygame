@@ -204,14 +204,14 @@
   }
   // the last test: a retirement card with the whole career on it
   function retireHTML(r) {
-    const d = store.data, total = d.totalDeaths, hard = Object.keys(d.done).length;
+    const d = store.data, total = d.totalDeaths, hard = Object.keys(d.done).length, playable = DP.levels.filter((L) => !L.soon).length;
     return '<div class="rp-head"><span>SAFECO PERSONNEL FILE</span><em>FORM 00-R</em></div>' +
       '<div class="rp-body">' +
       '<div class="row"><label>EMPLOYEE</label><span class="val">CRASH (UNITS 1&ndash;' + (total + 1) + ')</span></div>' +
       '<div class="row"><label>STATUS</label><span class="val">EMPLOYEE RETIRED</span></div>' +
       '<div class="row"><label>TOTAL DEATHS</label><span class="val mono" data-tick="' + total + '">0</span></div>' +
       '<div class="row"><label>DEATHS THIS TEST</label><span class="val mono" data-tick="' + r.deaths + '">0</span></div>' +
-      '<div class="row"><label>TESTS PASSED*</label><span class="val mono">' + hard + ' / ' + DP.levels.length + '</span></div>' +
+      '<div class="row"><label>TESTS PASSED*</label><span class="val mono">' + hard + ' / ' + playable + '</span></div>' +
       '<div class="row"><label>PENSION</label><span class="val">ONE (1) DENTED TROPHY</span></div>' +
       '<div class="coffee"></div><div class="stampres">RETIRED</div></div>' +
       '<div class="rp-btns"><button class="stamp yellow" data-act="next">DASHBOARD</button><button class="stamp" data-act="retry">ONE LAST TIME</button></div>';
@@ -310,7 +310,8 @@
   /* ---------- title buttons ---------- */
   $('bStart').onclick = () => {
     const d = store.data; let n = 1;
-    for (let i = 1; i <= DP.levels.length; i++) { if (!d.done[i]) { n = i; break; } n = i; }
+    const open = DP.levels.filter((L) => !L.soon).length; // 'coming soon' tests can't be started
+    for (let i = 1; i <= open; i++) { if (!d.done[i]) { n = i; break; } n = i; }
     playLevel(Math.min(n, d.unlocked));
   };
   $('bSelect').onclick = goSelect;
