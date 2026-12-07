@@ -4,7 +4,7 @@
   'use strict';
   const DP = window.DP, S = DP.audio;
   const K = S.kit, tone = K.tone, noise = K.noise, R = K.R;
-  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250, tickc: 120, chop: 90, jawsnap: 120, popspike: 120, trapopen: 150, arcc: 230, lockon: 200, lockclick: 150, ropegrab: 120, swish: 120, ropesnap: 150, ringpass: 120, whoosh: 120, hiss: 200 });
+  Object.assign(S.throttle, { lamp: 70, tickb: 110, glint: 160, fuse: 120, reelc: 50, drone: 400, shredrev: 300, creak: 250, tickc: 120, chop: 90, jawsnap: 120, popspike: 120, trapopen: 150, arcc: 230, lockon: 200, lockclick: 150, ropegrab: 120, swish: 120, ropesnap: 150, ringpass: 120, whoosh: 120, hiss: 200, squelch: 160, ghostwail: 600, ghostnear: 400, slip: 200 });
 
   // sustained hums used by the new machinery
   Object.assign(S.humDefs, {
@@ -64,6 +64,10 @@
     ropesnap: () => { noise(0.04, { freq: 3400, filter: 'highpass', vol: 0.45 }); tone(R(300, 340), 0.18, { to: 90, type: 'sawtooth', vol: 0.16 }); K.thump(0.4); },
     whoosh: () => noise(0.3, { freq: 350, to: 1800, filter: 'bandpass', q: 0.7, vol: 0.18 }),
     hiss: () => noise(0.3, { freq: 5200, filter: 'highpass', vol: 0.12 }),
+    squelch: () => { noise(0.1, { freq: 380, to: 120, filter: 'lowpass', q: 1, vol: 0.3 }); tone(R(150, 190), 0.12, { to: 70, type: 'sine', vol: 0.18 }); },
+    ghostwail: () => { tone(520, 0.9, { to: 360, type: 'sine', vol: 0.11, vib: 14 }); tone(525, 0.9, { to: 372, type: 'triangle', vol: 0.05, vib: 11, delay: 0.04 }); },
+    ghostnear: () => { tone(330, 0.3, { to: 250, type: 'sine', vol: 0.1, vib: 18 }); },
+    slip: () => { noise(0.18, { freq: 3800, to: 1800, filter: 'bandpass', q: 3, vol: 0.07 }); },
     applause: () => { for (let i = 0; i < 6; i++) noise(0.3, { freq: R(1500, 3500), filter: 'bandpass', q: 0.7, vol: 0.09, delay: i * 0.09 }); },
   };
   Object.keys(FX).forEach((n) => S.define(n, FX[n]));

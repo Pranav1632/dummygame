@@ -500,4 +500,103 @@
       },
     };
   };
+  /* ================= zone 4, part 2: slippery floors, gum and the ghost ================= */
+  // A slippery floor (a "wet floor" that is actually ice). Same as a normal floor, but Crash is slow to get going and slow to stop
+  // (the engine reads solid.slick). Pale, glinting top so it reads as ice at a glance. Jumping works normally.
+  E.ice = function (x, w, o) {
+    o = o || {};
+    const y = o.y || FL, s = { x: x, y: y, w: w, h: o.h || 110, slick: true };
+    return {
+      layer: 1, solid: s, s: s,
+      draw(ctx, g) {
+        A.solid(ctx, { x: x, y: y, w: w, h: s.h, rivets: false, stripe: 'none' });
+        ctx.save(); ctx.beginPath(); ctx.rect(x + 1.5, y + 1.5, w - 3, 15); ctx.clip();
+        ctx.fillStyle = '#BFE3DC'; ctx.fillRect(x, y, w, 17);
+        ctx.fillStyle = C.cream; for (let i = x + 14; i < x + w; i += 46) { ctx.beginPath(); ctx.moveTo(i, y + 15); ctx.lineTo(i + 11, y + 2); ctx.lineTo(i + 17, y + 2); ctx.lineTo(i + 6, y + 15); ctx.fill(); }
+        ctx.restore();
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x + 1.5, y + 17); ctx.lineTo(x + w - 1.5, y + 17); ctx.stroke();
+      },
+    };
+  };
+
+  // A patch of chewing gum on the floor: slow feet, weak jump while Crash is standing in it, and strands that stretch off his shoes.
+  E.gum = function (x, w, o) {
+    o = o || {};
+    const y = o.y || FL, r = A.rng((x * 3 + w) | 0), blobs = [];
+    for (let i = x + 8; i < x + w - 6; i += 18 + ((r() * 12) | 0)) blobs.push({ x: i, h: 5 + r() * 5, w: 16 + r() * 14 });
+    return {
+      layer: 2, on: false, str: 0,
+      update(g) {
+        const p = g.p, cx = p.x + p.w / 2, was = this.on;
+        this.on = !!(p.alive && p.grounded && p.mode === 'walk' && Math.abs(p.y + p.h - y) < 3 && cx > x - 4 && cx < x + w + 4);
+        if (this.on) { p.gumT = 2; this.str = Math.min(1, this.str + 0.2); } else this.str = Math.max(0, this.str - 0.2);
+        if (this.on && !was) g.sfx('squelch');
+        if (this.on && Math.abs(p.vx) > 0.4 && g.t % 22 === 0) g.sfx('squelch');
+      },
+      draw(ctx, g) {
+        ctx.save();
+        ctx.fillStyle = '#E8727F'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y);
+        for (const b of blobs) { ctx.lineTo(b.x - b.w / 2, y); ctx.quadraticCurveTo(b.x, y - b.h * 2.2, b.x + b.w / 2, y); }
+        ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); A.ol(ctx, 2.6); ctx.stroke();
+        ctx.fillStyle = C.cream; for (const b of blobs) { ctx.beginPath(); ctx.arc(b.x - 3, y - b.h * 0.9, 1.8, 0, TAU); ctx.fill(); }
+        if (this.str > 0) { // strands from the shoes to the floor
+          const p = g.p, cx = p.x + p.w / 2;
+          ctx.strokeStyle = '#E8727F'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          for (let i = -1; i <= 1; i += 2) { ctx.beginPath(); ctx.moveTo(cx + i * 6, y - 2); ctx.quadraticCurveTo(cx + i * 10 - p.vx * 3, y - 10 * this.str, cx + i * 5, y - 3); ctx.stroke(); }
+        }
+        ctx.restore();
+      },
+    };
+  };
+
+  /* A ghost dummy. It replays Crash's own movement `delay` frames late, so it is always standing where he stood a moment ago.
+     Keep moving and it never catches up; stand still (or walk back over your own steps) for `delay` frames and it arrives: touching it kills.
+     Tell: it fades in at the spawn point about 45 frames before it can hurt anyone, wails once, and when it gets close an arrow and its name
+     sit at the edge of the screen. Same path and same timing on every attempt (it restarts with the level).  */
+  E.ghost = function (o) {
+    const D = o.delay || 120, name = o.name || 'GREG', hist = [];
+    const off = document.createElement('canvas'); let octx = null, opx = 0;
+    const e = { layer: 3, n: -999, cur: null, wailed: false, near: false };
+    const pos = () => hist[Math.max(0, Math.min(hist.length - 1, hist.length - 1 - D))];
+    e.post = function (g) {
+      const p = g.p;
+      hist.push({ x: p.x, y: p.y, f: p.f, ph: p.ph, vx: p.vx, vy: p.vy, air: !p.grounded || p.mode === 'hang' });
+      this.n = hist.length - 1 - D;
+      this.cur = this.n >= -45 ? pos() : null;
+      if (!this.cur) return;
+      if (!this.wailed) { this.wailed = true; g.sfx('ghostwail'); if (o.say) g.say(o.say); }
+      if (this.n >= 15 && p.alive && g.state === 'play') {
+        const c = this.cur;
+        if (g.touching({ x: c.x + 4, y: c.y + 8, w: p.w - 8, h: p.h - 10 })) g.kill('ghost', { ghost: true });
+        const close = Math.abs(c.x - p.x) < 200 && Math.abs(c.y - p.y) < 120;
+        if (close && !this.near) { g.sfx('ghostnear'); if (o.sayNear) g.say(o.sayNear); }
+        this.near = close;
+      }
+    };
+    e.draw = function (ctx, g) {
+      const c = this.cur; if (!c) return;
+      const a = Math.max(0, Math.min(1, (this.n + 45) / 45)) * 0.62, px = g.px || 1;
+      if (!octx || opx !== px) { off.width = Math.ceil(110 * px); off.height = Math.ceil(120 * px); octx = off.getContext('2d'); opx = px; }
+      octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, off.width, off.height);
+      octx.setTransform(px, 0, 0, px, 0, 0);
+      const bob = Math.sin(g.t * 0.07) * 2.5;
+      A.crash(octx, 55, 100 + bob * 0, { f: c.f, ph: c.ph, run: Math.min(1, Math.abs(c.vx) / 3.6), inAir: c.air, air: Math.max(-1, Math.min(1, c.vy / 9)), face: 'shocked', sx: 1, sy: 1, hx: 0, hy: 0, a1: 0, a2: 0, lean: 0, look: c.f, t: g.t });
+      octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = 'rgba(223,240,236,0.62)'; octx.fillRect(0, 0, 110, 120);
+      octx.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.drawImage(off, c.x + 12 - 55, c.y + 50 - 100 + bob, 110, 120);
+      ctx.restore();
+      if (this.n >= 0) A.text(ctx, name, c.x + 12, c.y - 14 + bob, { size: 13, font: DP.FONT.display, color: C.ink, stroke: C.cream, sw: 4 });
+      // off-screen warning: an arrow on the left edge pointing at him
+      const left = g.camX + 18;
+      if (this.n >= 0 && c.x + 12 < g.camX - 10) {
+        ctx.save(); ctx.translate(left, 300);
+        ctx.fillStyle = C.cream; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(8, -14); ctx.lineTo(8, 14); ctx.closePath(); ctx.fill(); A.ol(ctx, 3); ctx.stroke();
+        A.text(ctx, name, 38, 0, { size: 14, font: DP.FONT.display, color: C.ink, stroke: C.cream, sw: 4 });
+        ctx.restore();
+      }
+    };
+    return e;
+  };
 })();

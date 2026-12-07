@@ -6,6 +6,8 @@
   const DP = window.DP, C = DP.C, A = DP.art, S = DP.audio;
   const W = 960, H = 540, DT = 1 / 60;
   const RUN = 3.6, ACC = 0.55, DEC = 0.7, AIRACC = 0.42, GRAV = 0.55, JUMP = 11, MAXFALL = 13;
+  const ICE_ACC = 0.1, ICE_DEC = 0.022; // slippery floors (solid.slick): slow to start, slow to stop
+  const GUM_RUN = 0.42, GUM_JUMP = 0.78;  // sticky gum (p.gumT, set by E.gum each frame): slow feet, weak jump
   const PW = 24, PH = 50;
   const MAX_PIECES = 130, MAX_PARTS = 420;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -234,18 +236,20 @@
     const inx = p.tangle > 0 ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
     if (inx) p.f = inx;
     if (p.grounded && p.faceT <= 0 && inx) p.ph += Math.abs(p.vx) * 0.075;
-    const target = inx * RUN, acc = p.grounded ? ACC : AIRACC;
+    const gum = p.gumT > 0, slick = p.grounded && p.ground && p.ground.slick && !gum;
+    if (p.gumT > 0) p.gumT--;
+    const target = inx * RUN * (gum ? GUM_RUN : 1), acc = p.grounded ? (slick ? ICE_ACC : gum ? 1.1 : ACC) : AIRACC;
     if (inx) {
       const turning = Math.sign(p.vx) !== inx && Math.abs(p.vx) > 0.5;
       p.vx += clamp(target - p.vx, -(turning ? acc * 1.6 : acc), turning ? acc * 1.6 : acc);
     } else {
-      const d = p.grounded ? DEC : 0.12;
+      const d = p.grounded ? (slick ? ICE_DEC : DEC) : 0.12;
       p.vx = Math.abs(p.vx) <= d ? 0 : p.vx - Math.sign(p.vx) * d;
     }
     if (jumpPress) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
     if (p.grounded) p.coyote = 6; else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0) {
-      p.vy = -JUMP; p.coyote = 0; p.jumpBuf = 0; p.grounded = false; p.sy = 1.16; S.sfx('jump');
+      p.vy = -JUMP * (gum ? GUM_JUMP : 1); p.coyote = 0; p.jumpBuf = 0; p.grounded = false; p.sy = 1.16; S.sfx('jump');
     }
     // variable jump height: letting go early cuts the rise, never the control
     const g = p.vy < 0 && !input.jump && !(p.padT > 0) ? GRAV * 2.1 : GRAV; // (a bounce pad's throw is pure ballistic)

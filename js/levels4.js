@@ -1,5 +1,5 @@
 /* levels4.js — Zone 4, tests 21 to 25: fireballs, electric rings, aimed arrows and rope swings. Same level format as levels.js..levels3.js.
-   Tests 24 and 25 are on the dashboard as "coming soon" (soon:true: they have no course yet). Every hazard here has a tell: fireballs glow
+   Tests 24 and 25 add the ghost, gum and ice. Every hazard here has a tell: fireballs glow
    before they turn, rings crackle, the turret swings round and locks on, ropes fray and creak, vents rattle and hiss, tiles crack. */
 (function () {
   'use strict';
@@ -129,7 +129,88 @@
     },
   });
 
-  /* 24 and 25 are not built yet: they show on the dashboard as "coming soon". */
-  L.push({ id: 24, name: 'Ghost Shift', rating: 79, soon: true, w: 960, spawn: { x: 80, y: FL }, intro: [], lines: {}, build() { return [E.room({ ceil: 50, floor: FL }), floor(0, 960)]; } });
-  L.push({ id: 25, name: 'Final Safety Inspection', rating: 78, soon: true, w: 960, spawn: { x: 80, y: FL }, intro: [], lines: {}, build() { return [E.room({ ceil: 50, floor: FL }), floor(0, 960)]; } });
+  /* 24 — Ghost Shift. Greg replays your footsteps two seconds late. Gum, steam, ice and a slow ring of fire: all things you shouldn't stand around in. */
+  L.push({
+    id: 24, name: 'Ghost Shift', rating: 79, w: 2700, spawn: { x: 70, y: FL }, doorX: 2552, doorR: 300,
+    intro: ['Ghost Shift. Meet Greg. He\'s dead.', 'Greg walks where you walked. Two seconds late.'],
+    hint: 'The ghost is always where you were two seconds ago. Keep moving and he never gets you. Don\'t wait in one spot, and don\'t walk back over your own steps. Gum slows you, ice makes you slide.',
+    lines: {
+      ghost_appear: ['Greg clocked in. Keep moving.', 'Something\'s behind you. Don\'t look. Walk.'],
+      ghost_near: ['Greg\'s close. Move your feet.', 'He\'s right behind you. Literally.'],
+      death_ghost: ['Greg got you. Greg is very patient.', 'You stood still. Greg did not.', 'Boo. That\'s the whole attack.', 'He walked your exact path. Respect.'],
+      death_steam: ['The vent had a rhythm. You waited. Too long.', 'Steamed. Gently. Like a dumpling.'],
+      death_fireball: ['Walked into a hopper. Brave. Hot.', 'It glowed first. That was the warning.', 'Slid right into a fireball. On ice.'],
+      death_fall: ['Slid off the ice. Weeeeee. Splat.', 'Gum made the jump short. That\'s gum for you.', 'The pit was right there. Waiting.'],
+      complete: ['Greg is proud. And transparent.', 'You outwalked a ghost. Nice.'],
+    },
+    build() {
+      return [
+        E.room({ ceil: 50, floor: FL, w: 2700 }), ceil(0, 2700), wall(2700),
+        floor(0, 980), E.ice(980, 330), floor(1310, 110), E.pit(1420, 130, FL), floor(1550, 1150),
+        E.sign(40, 112, 270, 66, ['GHOST SHIFT', 'TEST 24 OF 25'], { size: 24, fill: C.cream, wobble: true }),
+        E.sign(230, 250, 220, 54, ['NEW HIRE TIP:', 'KEEP WALKING'], { size: 17, fill: C.yellow, wobble: true }),
+        E.sign(370, 170, 220, 54, ['GUM ON THE FLOOR.', 'VENT IN THE GUM.'], { size: 15, fill: C.cream, wobble: true }),
+        E.sign(1000, 150, 220, 62, ['CAUTION', 'WET FLOOR'], { size: 22, fill: C.yellow, wobble: true }),
+        E.sign(1990, 170, 240, 54, ['PLEASE DO NOT', 'LOITER (WE MEAN IT)'], { size: 15, fill: C.cream, wobble: true }),
+        E.sign(2380, 130, 210, 46, ['EXIT AHEAD', 'GREG SAYS HI'], { size: 15, fill: C.yellow, wobble: true }),
+        E.gum(400, 220), E.steamVent(520, { per: 120, warn: 34, on: 40, phase: 0 }),
+        E.fireball({ kind: 'bounce', x0: 1150, h: 90, per: 100 }),
+        E.fireball({ kind: 'orbit', cx: 2330, cy: 330, R: 100, per: 220 }),
+        E.ghost({ delay: 120, name: 'GREG', say: 'ghost_appear', sayNear: 'ghost_near' }),
+        E.door(2520, 330, 64, 100),
+      ];
+    },
+  });
+
+  /* 25 — Final Safety Inspection. Everything you passed, one more time, with Greg on your heels: gum and steam, ice and fireballs under a turret,
+     a checkpoint, two ropes (one with a blade), then a crack tile, gum under an arrow turret and a slow ring of fire in front of the door. */
+  L.push({
+    id: 25, name: 'Final Safety Inspection', rating: 78, w: 3400, grab: true, spawn: { x: 70, y: FL }, doorX: 3362, doorR: 320,
+    intro: ['Final inspection. Everything you passed. Again.', 'Greg\'s here too. Keep walking.'],
+    hint: 'Same rules as before, all at once. Stay moving: Greg is two seconds behind, and so is the turret\'s patience. Gum slows you, ice slides you, ropes need GRAB. A checkpoint is halfway.',
+    lines: {
+      ghost_appear: ['Greg\'s back. He brought nothing.', 'Greg again. Keep walking.'],
+      ghost_near: ['Greg\'s close. Keep moving.', 'He\'s breathing on you. Or whatever.'],
+      checkpoint: ['Halfway. Initial here.', 'Checkpoint. Inspector approves. Barely.'],
+      death_ghost: ['Greg got you. Again.', 'Never stand still. Greg\'s whole thing.', 'He was right behind you. Obviously.'],
+      death_steam: ['Steam. In gum. A classic combo.', 'The vents take turns. You didn\'t.'],
+      death_fireball: ['Fireball. Of course. Final exam.', 'Hot potato. Dropped. Fast.'],
+      death_arrow: ['You stopped. The turret noticed.', 'It locked on. You stayed. Why.', 'Aimed. Fired. Filed.'],
+      death_rope: ['Rope trouble. Fifth floor. Nobody saw.', 'Let go too late. Or too early. Or at all.'],
+      death_cut: ['The blade was on the last swing. It always is.', 'Trimmed on the way out.'],
+      death_spikes: ['Overshot. The ceiling didn\'t.', 'Spikes up top. Let go sooner.'],
+      death_fall: ['Missed. The pit had no comment.', 'Short again. Floor was right there.'],
+      complete: ['Inspection passed*. Sort of. Mostly.', 'All 25 tests done. Please stop now.'],
+    },
+    build() {
+      let still1 = 0, still2 = 0;
+      return [
+        E.room({ ceil: 50, floor: FL, w: 3400 }), ceil(0, 3400), wall(3400),
+        floor(0, 900), E.ice(900, 650), E.pit(1550, 130, FL), floor(1680, 320),
+        E.pit(2000, 290, FL), floor(2290, 120), E.pit(2410, 270, FL), floor(2680, 720),
+        E.sign(40, 112, 300, 66, ['FINAL INSPECTION', 'TEST 25 OF 25'], { size: 24, fill: C.cream, wobble: true }),
+        E.grabSign(1740, 252),
+        E.sign(330, 150, 230, 54, ['1. GUM (AND STEAM)', 'PASS / FAIL'], { size: 15, fill: C.cream, wobble: true }),
+        E.sign(930, 150, 220, 62, ['2. WET FLOOR', 'PASS / FAIL'], { size: 17, fill: C.yellow, wobble: true }),
+        E.sign(2020, 120, 220, 54, ['3. SWINGS', 'PASS / FAIL'], { size: 17, fill: C.cream, wobble: true }),
+        E.sign(2780, 140, 220, 54, ['4. EVERYTHING', 'PASS / FAIL'], { size: 17, fill: C.yellow, wobble: true }),
+        E.gum(360, 260), E.steamVent(430, { per: 120, warn: 34, on: 40, phase: 0 }), E.steamVent(540, { per: 120, warn: 34, on: 40, phase: 60 }),
+        E.fireball({ kind: 'bounce', x0: 1060, h: 100, per: 100 }), E.fireball({ kind: 'bounce', x0: 1280, h: 100, per: 100, phase: 50 }),
+        E.aimTurret({ x: 1170, y: 92, rest: 2.2, lock: 50, hold: 20, speed: 13,
+          armed(g) { const p = g.p; still1 = p.grounded && Math.abs(p.vx) < 0.3 && p.x > 900 && p.x < 1550 ? still1 + 1 : 0; return still1 > 24; } }),
+        E.checkpoint(1720, { x: 1900, y: FL }, 'INSPECTED'),
+        E.rope({ ax: 2150, ay: 50, len: 240, amp: 0.75, per: 130, ph: 0, say: { grab: 'grabbed' } }),
+        E.rope({ ax: 2540, ay: 50, len: 240, amp: 0.8, per: 140, ph: 0 }),
+        E.vBlade({ x: 2540, top: 225, bot: 340, r: 24, per: 150, dur: 50, ph: 0 }),
+        E.solid(2702, -40, 44, 260, { stripe: 'bottom', rivets: false }), E.spikes(2702, 220, 44, 46, { dir: 'down' }),
+        E.crackTile(2810, 70, { delay: 30 }),
+        E.gum(2930, 80),
+        E.aimTurret({ x: 2990, y: 92, rest: 2.2, lock: 50, hold: 20, speed: 13,
+          armed(g) { const p = g.p; still2 = p.grounded && Math.abs(p.vx) < 0.3 && p.x > 2850 && p.x < 3050 ? still2 + 1 : 0; return still2 > 24; } }),
+        E.fireball({ kind: 'orbit', cx: 3140, cy: 330, R: 100, per: 220 }),
+        E.ghost({ delay: 125, name: 'GREG', say: 'ghost_appear', sayNear: 'ghost_near' }),
+        E.door(3330, 330, 64, 100),
+      ];
+    },
+  });
 })();
