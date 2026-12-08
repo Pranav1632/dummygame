@@ -63,7 +63,9 @@
      (This is a plain static page, so the password is visible to anyone who views the page source.
       It keeps casual visitors out; it is not real security.)
      =================================================================== */
-  var ADMIN_PASSWORD = 'pranav3216g';
+  // Only a SHA-256 hash is stored, so the password itself isn't in the source. To change it:
+  //   printf 'new-password' | sha256sum   and paste the result here.
+  var ADMIN_HASH = '591971ffc71b4faa4bbb8601c4845225651d37b71fc1eb9d387b161d49b349ea';
 
   // Keep in step with js/levels*.js. a 4th entry of true would mark a level as "coming soon" (none now).
   var LEVELS = [
@@ -102,8 +104,12 @@
 
   document.getElementById('gateForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (pw.value === ADMIN_PASSWORD) { set(SESSION_KEY, '1'); msg.textContent = ''; open(); }
-    else { msg.textContent = 'Access denied.'; pw.value = ''; pw.focus(); }
+    var denied = function () { msg.textContent = 'Access denied.'; pw.value = ''; pw.focus(); };
+    if (!(window.crypto && crypto.subtle)) { msg.textContent = 'Needs a secure (https) page.'; return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw.value)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex === ADMIN_HASH) { set(SESSION_KEY, '1'); msg.textContent = ''; open(); } else denied();
+    }, denied);
   });
   // leaving admin mode: the game goes back to the player's real progress
   document.getElementById('back').addEventListener('click', function () { del(GAME_KEY); });

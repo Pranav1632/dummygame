@@ -116,8 +116,10 @@ body.subtop #sub.show{transform:rotate(-1.6deg)}
 .slogan{position:absolute;left:calc(var(--u)*38);top:calc(var(--u)*366);font:max(10px,calc(var(--u)*16))/1.2 var(--mono)}
 #titleCrash{position:absolute;right:calc(var(--u)*34);top:calc(var(--u)*46);width:calc(var(--u)*300);height:calc(var(--u)*360)}
 .stamps{position:absolute;left:calc(var(--u)*36);right:calc(var(--u)*30);top:calc(var(--u)*408);display:flex;gap:calc(var(--u)*16);align-items:center;flex-wrap:nowrap}
-.foot{position:absolute;left:0;right:0;bottom:calc(var(--u)*38);text-align:center;font:900 max(10px,calc(var(--u)*16))/1.2 var(--body)}
+.foot{position:absolute;left:0;right:0;bottom:calc(var(--u)*30);text-align:center;font:900 max(10px,calc(var(--u)*16))/1.2 var(--body)}
 .foot small{display:block;font:max(10px,calc(var(--u)*10.5))/1.2 var(--mono);margin-top:calc(var(--u)*2)}
+.foot .contact{display:block;font:700 max(10px,calc(var(--u)*11))/1.2 var(--mono);margin-top:calc(var(--u)*3);color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.foot .contact:hover,.foot .contact:focus-visible{background:var(--yellow)}
 
 /* dashboard */
 .board{background:var(--grey)}
