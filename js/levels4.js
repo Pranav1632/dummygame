@@ -165,7 +165,7 @@
   /* 25 — Final Safety Inspection. Everything you passed, one more time, with Greg on your heels: gum and steam, ice and fireballs under a turret,
      a checkpoint, two ropes (one with a blade), then a crack tile, gum under an arrow turret and a slow ring of fire in front of the door. */
   L.push({
-    id: 25, name: 'Final Safety Inspection', rating: 78, w: 3400, grab: true, spawn: { x: 70, y: FL }, doorX: 3362, doorR: 320,
+    id: 25, name: 'Final Safety Inspection', rating: 78, retire: true, pension: 'ONE (1) GHOST (GREG)', w: 3400, grab: true, spawn: { x: 70, y: FL }, doorX: 3362, doorR: 320,
     intro: ['Final inspection. Everything you passed. Again.', 'Greg\'s here too. Keep walking.'],
     hint: 'Same rules as before, all at once. Stay moving: Greg is two seconds behind, and so is the turret\'s patience. Gum slows you, ice slides you, ropes need GRAB. A checkpoint is halfway.',
     lines: {

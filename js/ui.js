@@ -212,7 +212,7 @@
       '<div class="row"><label>TOTAL DEATHS</label><span class="val mono" data-tick="' + total + '">0</span></div>' +
       '<div class="row"><label>DEATHS THIS TEST</label><span class="val mono" data-tick="' + r.deaths + '">0</span></div>' +
       '<div class="row"><label>TESTS PASSED*</label><span class="val mono">' + hard + ' / ' + playable + '</span></div>' +
-      '<div class="row"><label>PENSION</label><span class="val">ONE (1) DENTED TROPHY</span></div>' +
+      '<div class="row"><label>PENSION</label><span class="val">' + ((DP.levels[r.id - 1] || {}).pension || 'ONE (1) DENTED TROPHY') + '</span></div>' +
       '<div class="coffee"></div><div class="stampres">RETIRED</div></div>' +
       '<div class="rp-btns"><button class="stamp yellow" data-act="next">DASHBOARD</button><button class="stamp" data-act="retry">ONE LAST TIME</button></div>';
   }
