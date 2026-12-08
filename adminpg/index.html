@@ -95,7 +95,7 @@
       b.querySelector('.t').textContent = L[1];
       b.querySelector('.p').textContent = L[3] ? 'coming soon' : L[2] + '% safe';
       if (L[3]) b.disabled = true;
-      else b.addEventListener('click', function () { set(GAME_KEY, '1'); location.href = '../?play=' + L[0]; });
+      else b.addEventListener('click', function () { set(GAME_KEY, '1'); set('dd.play', String(L[0])); location.href = '../?play=' + L[0] + '&t=' + Date.now(); });
       li.appendChild(b); ol.appendChild(li);
     });
   }

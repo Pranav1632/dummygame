@@ -180,6 +180,19 @@
       });
       wrap.appendChild(b);
     });
+    // ZONE 5 is announced but not built yet: placeholder cards only (not in DP.levels, so unlocks and stats ignore them)
+    const zh5 = document.createElement('div'); zh5.className = 'zonehead';
+    zh5.innerHTML = '<span>ZONE 5: COMING SOON</span><i></i>'; wrap.appendChild(zh5);
+    for (let k = 0; k < 5; k++) {
+      const n = DP.levels.length + 1 + k, b = document.createElement('button');
+      b.style.setProperty('--r', ROT[(n - 1) % ROT.length] + 'deg');
+      b.className = 'card locked soon'; b.setAttribute('aria-disabled', 'true');
+      b.setAttribute('aria-label', 'Test ' + n + ': coming soon');
+      b.innerHTML = '<span class="tack"></span><span class="num">TEST ' + n + '</span><img alt="" src="' + (icons[n] || (icons[n] = A.icon(n, 200, 100))) + '">' +
+        '<span class="ttl">REDACTED</span><span class="pct">??% SAFE*</span><span class="best">BEST: --</span><span class="st">COMING<br>SOON</span>';
+      b.addEventListener('click', () => { S.sfx('error'); restartAnim(b, 'deny'); setTimeout(() => b.classList.remove('deny'), 320); });
+      wrap.appendChild(b);
+    }
   }
 
   /* ---------- incident report (real and fake use the same markup) ---------- */
@@ -435,8 +448,13 @@
     document.body.style.setProperty('--paper', 'url(' + A.paperURL() + ')');
     layout(); applySettings(); fakeReset();
     goTitle();
-    const pm = DP.admin && /[?&]play=(\d+)/.exec(location.search); // the admin page opens a level directly
-    if (pm) playLevel(+pm[1]);
+    // the admin page opens a level directly: the URL says which, and the same number is kept for this tab in case a host drops the query
+    let want = 0;
+    if (DP.admin) {
+      const pm = /[?&]play=(\d+)/.exec(location.search);
+      try { want = +(pm ? pm[1] : window.sessionStorage.getItem('dd.play')) || 0; window.sessionStorage.removeItem('dd.play'); } catch (e) { want = pm ? +pm[1] : 0; }
+    }
+    if (want) playLevel(want);
     G.loop();
     if (document.fonts && document.fonts.load) {
       ['40px Anton', '800 18px Nunito', '16px "Special Elite"'].forEach((f) => document.fonts.load(f).catch(() => {}));
